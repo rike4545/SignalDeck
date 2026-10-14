@@ -13,23 +13,23 @@
 
 import Foundation
 
-nonisolated enum ContentPolicy {
+enum ContentPolicy {
     /// Feed descriptions / content:encoded are never stored or shown.
-    static let storesExcerpts = false
+    nonisolated static let storesExcerpts = false
     /// Publisher images (enclosures, media:thumbnail) are never stored or shown.
-    static let storesImages = false
+    nonisolated static let storesImages = false
     /// Sources must be RSS/Atom. Scraping HTML list pages is not supported.
-    static let allowsHTMLScraping = false
+    nonisolated static let allowsHTMLScraping = false
 
-    static let allowedHostsKey = "app_allowed_publisher_hosts_text"
-    static let blockedHostsKey = "app_blocked_publisher_hosts_text"
-    static let freshnessDelayKey = "app_freshness_delay_raw_value"
-    static let requiredBlockedHosts = ["eastendlocal.com"]
+    nonisolated static let allowedHostsKey = "app_allowed_publisher_hosts_text"
+    nonisolated static let blockedHostsKey = "app_blocked_publisher_hosts_text"
+    nonisolated static let freshnessDelayKey = "app_freshness_delay_raw_value"
+    nonisolated static let requiredBlockedHosts = ["eastendlocal.com"]
 
-    static let notScrapedMessage = "This site has no RSS/Atom feed. SignalDeck only reads feeds that publishers syndicate and does not scrape web pages."
+    nonisolated static let notScrapedMessage = "This site has no RSS/Atom feed. SignalDeck only reads feeds that publishers syndicate and does not scrape web pages."
 
     /// Hostnames from a comma/newline separated settings string, lowercased with any leading "www." removed.
-    static func normalizedHosts(from text: String) -> [String] {
+    nonisolated static func normalizedHosts(from text: String) -> [String] {
         text
             .components(separatedBy: CharacterSet(charactersIn: ",\n"))
             .map {
@@ -40,13 +40,13 @@ nonisolated enum ContentPolicy {
             .filter { !$0.isEmpty }
     }
 
-    static func blockedHosts(defaults: UserDefaults = .standard) -> [String] {
+    nonisolated static func blockedHosts(defaults: UserDefaults = .standard) -> [String] {
         let stored = defaults.string(forKey: blockedHostsKey) ?? ""
         return Array(Set(normalizedHosts(from: stored)).union(requiredBlockedHosts)).sorted()
     }
 
     /// True when `urlString`'s host (or a parent domain) is on the block list.
-    static func isBlocked(_ urlString: String, blocked: [String]? = nil) -> Bool {
+    nonisolated static func isBlocked(_ urlString: String, blocked: [String]? = nil) -> Bool {
         guard let host = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines))?.host?.lowercased() else {
             return false
         }
@@ -55,7 +55,7 @@ nonisolated enum ContentPolicy {
     }
 
     /// Seconds a headline must age before Stacks shows it (the same "Freshness Delay" setting as Headlines).
-    static func freshnessDelayInterval(defaults: UserDefaults = .standard) -> TimeInterval {
+    nonisolated static func freshnessDelayInterval(defaults: UserDefaults = .standard) -> TimeInterval {
         switch defaults.string(forKey: freshnessDelayKey) ?? "" {
         case "oneHour": return 60 * 60
         case "threeHours": return 3 * 60 * 60

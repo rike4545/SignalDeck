@@ -67,16 +67,28 @@ enum A11y {
 /// Horizontal at regular sizes, vertical at accessibility sizes, so labels never get squeezed or truncated.
 struct AdaptiveStack<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    var horizontalAlignment: VerticalAlignment = .firstTextBaseline
-    var verticalAlignment: HorizontalAlignment = .leading
-    var spacing: CGFloat = 8
-    @ViewBuilder var content: () -> Content
+    private let horizontalAlignment: VerticalAlignment
+    private let verticalAlignment: HorizontalAlignment
+    private let spacing: CGFloat
+    private let content: Content
+
+    init(
+        horizontalAlignment: VerticalAlignment = .firstTextBaseline,
+        verticalAlignment: HorizontalAlignment = .leading,
+        spacing: CGFloat = 8,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.horizontalAlignment = horizontalAlignment
+        self.verticalAlignment = verticalAlignment
+        self.spacing = spacing
+        self.content = content()
+    }
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: verticalAlignment, spacing: spacing, content: content)
+            VStack(alignment: verticalAlignment, spacing: spacing) { content }
         } else {
-            HStack(alignment: horizontalAlignment, spacing: spacing, content: content)
+            HStack(alignment: horizontalAlignment, spacing: spacing) { content }
         }
     }
 }
