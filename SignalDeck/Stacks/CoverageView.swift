@@ -14,6 +14,7 @@
 
 import Foundation
 import SwiftUI
+import Observation
 import SwiftData
 import UniformTypeIdentifiers
 

@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import Observation
 
 struct StacksCardBackground: ViewModifier {
     @Environment(AppSettingsStore.self) private var appSettings

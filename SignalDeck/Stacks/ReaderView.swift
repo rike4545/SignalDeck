@@ -13,6 +13,7 @@
 //
 
 import SwiftUI
+import Observation
 import SwiftData
 import WebKit
 

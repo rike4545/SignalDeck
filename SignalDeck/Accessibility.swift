@@ -1,6 +1,7 @@
 // Accessibility helpers shared by every SignalDeck screen.
 
 import SwiftUI
+import Observation
 import UIKit
 
 // MARK: - System settings bridge

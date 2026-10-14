@@ -12,6 +12,7 @@
 //
 
 import SwiftUI
+import Observation
 import SwiftData
 
 #if canImport(UIKit)

@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import Observation
 
 struct ToastHostModifier: ViewModifier {
     @Binding var toast: ToastMessage?
