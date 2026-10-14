@@ -49,18 +49,23 @@ enum StacksPersistence {
 
 extension StacksPersistence {
     /// Older SignalDeck versions stored feed excerpts and image URLs. ContentPolicy no longer allows that,
-    /// so clear them from any existing store. Cheap and idempotent: safe to run at every launch.
+    /// so clear them from any existing store. Runs once (ingest never stores them again).
     @MainActor
     static func purgeStoredExcerpts(in context: ModelContext) {
+        let doneKey = "sd_excerpts_purged_v1"
+        guard !UserDefaults.standard.bool(forKey: doneKey) else { return }
+
         let descriptor = FetchDescriptor<Headline>(
             predicate: #Predicate<Headline> { $0.summary != nil || $0.imageURL != nil }
         )
-        guard let stale = try? context.fetch(descriptor), !stale.isEmpty else { return }
+        guard let stale = try? context.fetch(descriptor) else { return }   // try again next launch
+
         for headline in stale {
             headline.summary = nil
             headline.imageURL = nil
         }
-        try? context.save()
+        if !stale.isEmpty { try? context.save() }
+        UserDefaults.standard.set(true, forKey: doneKey)
     }
 }
 

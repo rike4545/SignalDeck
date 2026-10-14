@@ -48,6 +48,9 @@ struct CoverageView: View {
     @State private var showOPMLError = false
 
     var body: some View {
+        // Computed once per render instead of once per row (each call walks every stored headline).
+        let counts = headlineCounts
+
         List {
                 summarySection
 
@@ -59,7 +62,7 @@ struct CoverageView: View {
                             } label: {
                                 SourceRowView(
                                     source: src,
-                                    totalCount: headlineCounts[src.id] ?? 0,
+                                    totalCount: counts[src.id] ?? 0,
                                     health: store.health(for: src.id)
                                 )
                             }
@@ -94,7 +97,7 @@ struct CoverageView: View {
                             } label: {
                                 SourceRowView(
                                     source: src,
-                                    totalCount: headlineCounts[src.id] ?? 0,
+                                    totalCount: counts[src.id] ?? 0,
                                     health: store.health(for: src.id)
                                 )
                             }
@@ -216,7 +219,7 @@ struct CoverageView: View {
                 }
 
                 if let s = pendingDelete {
-                    Button("Delete Source + \(headlineCounts[s.id] ?? 0) headlines", role: .destructive) {
+                    Button("Delete Source + \(counts[s.id] ?? 0) headlines", role: .destructive) {
                         deleteSource(s, deleteHeadlines: true)
                     }
                 }

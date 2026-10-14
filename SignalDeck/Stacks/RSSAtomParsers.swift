@@ -110,8 +110,9 @@ private final class RSSParser: NSObject, XMLParserDelegate {
         let domain = URLTools.domain(from: cleanedLink)
         let published = parseRFC822(pubDate)
 
-        let summary = TextSanitizer.cleanBody(desc)
-        let img = URLTools.normalize(imageURL)
+        // ContentPolicy never stores excerpts/images, so don't spend time cleaning them.
+        let summary = ContentPolicy.storesExcerpts ? TextSanitizer.cleanBody(desc) : nil
+        let img = ContentPolicy.storesImages ? URLTools.normalize(imageURL) : nil
 
         items.append(
             ParsedHeadline(
@@ -122,8 +123,8 @@ private final class RSSParser: NSObject, XMLParserDelegate {
                 sourceID: source.id,
                 sourceName: source.name,
                 sourceDefaultRegion: source.defaultRegion,
-                summary: ContentPolicy.storesExcerpts ? summary : nil,
-                imageURL: ContentPolicy.storesImages ? img : nil
+                summary: summary,
+                imageURL: img
             )
         )
     }
@@ -132,14 +133,8 @@ private final class RSSParser: NSObject, XMLParserDelegate {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
 
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(secondsFromGMT: 0)
-        f.dateFormat = "EEE, dd MMM yyyy HH:mm:ss Z"
-        if let d = f.date(from: t) { return d }
-
-        f.dateFormat = "dd MMM yyyy HH:mm:ss Z"
-        return f.date(from: t)
+        if let d = DateParsing.rfc822.date(from: t) { return d }
+        return DateParsing.rfc822NoWeekday.date(from: t)
     }
 }
 
@@ -236,8 +231,8 @@ private final class AtomParser: NSObject, XMLParserDelegate {
 
         let published = parseISO8601(updated)
         let merged = content.isEmpty ? summary : content
-        let cleanedSummary = TextSanitizer.cleanBody(merged)
-        let img = URLTools.normalize(imageURL)
+        let cleanedSummary = ContentPolicy.storesExcerpts ? TextSanitizer.cleanBody(merged) : nil
+        let img = ContentPolicy.storesImages ? URLTools.normalize(imageURL) : nil
 
         items.append(
             ParsedHeadline(
@@ -248,8 +243,8 @@ private final class AtomParser: NSObject, XMLParserDelegate {
                 sourceID: source.id,
                 sourceName: source.name,
                 sourceDefaultRegion: source.defaultRegion,
-                summary: ContentPolicy.storesExcerpts ? cleanedSummary : nil,
-                imageURL: ContentPolicy.storesImages ? img : nil
+                summary: cleanedSummary,
+                imageURL: img
             )
         )
     }
@@ -258,11 +253,32 @@ private final class AtomParser: NSObject, XMLParserDelegate {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
 
-        let iso = ISO8601DateFormatter()
-        if let d = iso.date(from: t) { return d }
+        if let d = DateParsing.iso.date(from: t) { return d }
+        return DateParsing.isoFractional.date(from: t)
+    }
+}
 
-        let iso2 = ISO8601DateFormatter()
-        iso2.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return iso2.date(from: t)
+// MARK: - Shared date parsers
+//
+// DateFormatter / ISO8601DateFormatter are expensive to create; building one per feed item made
+// refresh noticeably slower. These are created once and reused (parsing runs on one actor at a time).
+
+private enum DateParsing {
+    static let rfc822: DateFormatter = make("EEE, dd MMM yyyy HH:mm:ss Z")
+    static let rfc822NoWeekday: DateFormatter = make("dd MMM yyyy HH:mm:ss Z")
+
+    static let iso = ISO8601DateFormatter()
+    static let isoFractional: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
+    private static func make(_ format: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        f.dateFormat = format
+        return f
     }
 }

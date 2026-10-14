@@ -115,28 +115,52 @@ final class StacksStore: ObservableObject {
         saveHealth(all)
     }
 
+    /// Decoded once and kept in memory. `health(for:)` is called for every source row on every render,
+    /// and it used to JSON-decode the whole table from UserDefaults each time.
+    private var healthCache: [String: SourceHealthState]?
+
     private func loadHealth() -> [String: SourceHealthState] {
-        guard let data = UserDefaults.standard.data(forKey: healthKey) else { return [:] }
-        return (try? JSONDecoder().decode([String: SourceHealthState].self, from: data)) ?? [:]
+        if let healthCache { return healthCache }
+        let loaded: [String: SourceHealthState]
+        if let data = UserDefaults.standard.data(forKey: healthKey) {
+            loaded = (try? JSONDecoder().decode([String: SourceHealthState].self, from: data)) ?? [:]
+        } else {
+            loaded = [:]
+        }
+        healthCache = loaded
+        return loaded
     }
 
     private func saveHealth(_ dict: [String: SourceHealthState]) {
+        healthCache = dict
         guard let data = try? JSONEncoder().encode(dict) else { return }
         UserDefaults.standard.set(data, forKey: healthKey)
     }
 
-    func priorityKeywords() -> [String] {
-        priorityKeywordsRaw
+    // Keyword lists are parsed once per change instead of once per `score()` call
+    // (sorting hundreds of headlines called score() thousands of times).
+    private var priorityCache: (raw: String, words: [String]) = ("", [])
+    private var mutedCache: (raw: String, words: [String]) = ("", [])
+
+    private static func parseKeywords(_ raw: String) -> [String] {
+        raw
             .split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             .filter { !$0.isEmpty }
     }
 
+    func priorityKeywords() -> [String] {
+        if priorityCache.raw != priorityKeywordsRaw {
+            priorityCache = (priorityKeywordsRaw, Self.parseKeywords(priorityKeywordsRaw))
+        }
+        return priorityCache.words
+    }
+
     func mutedKeywords() -> [String] {
-        mutedKeywordsRaw
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
-            .filter { !$0.isEmpty }
+        if mutedCache.raw != mutedKeywordsRaw {
+            mutedCache = (mutedKeywordsRaw, Self.parseKeywords(mutedKeywordsRaw))
+        }
+        return mutedCache.words
     }
 
     func score(_ h: Headline) -> Double {
