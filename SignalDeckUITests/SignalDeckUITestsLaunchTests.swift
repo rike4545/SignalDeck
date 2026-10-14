@@ -2,7 +2,9 @@
 //  SignalDeckUITestsLaunchTests.swift
 //  SignalDeckUITests
 //
-//  Created by Bryan on 12/7/25.
+//  Created by Bryan on 2/19/26.
+//  File Created and Coded by Bryan Carroll, Riverhead, NY.
+//  All rights reserved. Copyright 2026.
 //
 
 import XCTest

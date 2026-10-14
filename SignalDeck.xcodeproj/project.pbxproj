@@ -7,80 +7,145 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */; };
+		93BBBF762F5C0D4500742601 /* FirebaseAI in Frameworks */ = {isa = PBXBuildFile; productRef = 93BBBF752F5C0D4500742601 /* FirebaseAI */; };
+		93BBBF782F5C0D4500742601 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 93BBBF772F5C0D4500742601 /* FirebaseAILogic */; };
+		A0B1C2D52F00000100A9A001 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A0B1C2D42F00000100A9A001 /* GoogleMobileAds */; };
+		A1B2C3DB2F70000100A9A001 /* SignalDeckWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = A1B2C3D42F70000100A9A001 /* SignalDeckWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		935CFE2E2EE5C75700549FAD /* PBXContainerItemProxy */ = {
+		938D557F2F478E5C0002ABE0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 935CFE182EE5C75500549FAD /* Project object */;
+			containerPortal = 938D55692F478E5B0002ABE0 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 935CFE1F2EE5C75500549FAD;
+			remoteGlobalIDString = 938D55702F478E5B0002ABE0;
 			remoteInfo = SignalDeck;
 		};
-		935CFE382EE5C75700549FAD /* PBXContainerItemProxy */ = {
+		938D55892F478E5C0002ABE0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 935CFE182EE5C75500549FAD /* Project object */;
+			containerPortal = 938D55692F478E5B0002ABE0 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 935CFE1F2EE5C75500549FAD;
+			remoteGlobalIDString = 938D55702F478E5B0002ABE0;
 			remoteInfo = SignalDeck;
+		};
+		A1B2C3D52F70000100A9A001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 938D55692F478E5B0002ABE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B2C3D02F70000100A9A001;
+			remoteInfo = SignalDeckWidget;
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		A1B2C3DA2F70000100A9A001 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1B2C3DB2F70000100A9A001 /* SignalDeckWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		935CFE202EE5C75500549FAD /* SignalDeck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SignalDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		935CFE2D2EE5C75700549FAD /* SignalDeckTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SignalDeckTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		935CFE372EE5C75700549FAD /* SignalDeckUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SignalDeckUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		938D55712F478E5B0002ABE0 /* SignalDeck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SignalDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		938D557E2F478E5C0002ABE0 /* SignalDeckTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SignalDeckTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		938D55882F478E5C0002ABE0 /* SignalDeckUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SignalDeckUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D42F70000100A9A001 /* SignalDeckWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SignalDeckWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		93CA2EE52EEDF1E5000163B6 /* Exceptions for "SignalDeck" folder in "SignalDeck" target */ = {
+		93BBBF832F5C0D9C00742601 /* Exceptions for "SignalDeck" folder in "SignalDeckTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"GoogleService-Info.plist",
+			);
+			target = 938D557D2F478E5C0002ABE0 /* SignalDeckTests */;
+		};
+		93BBBF842F5C0D9C00742601 /* Exceptions for "SignalDeck" folder in "SignalDeckUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"GoogleService-Info.plist",
+			);
+			target = 938D55872F478E5C0002ABE0 /* SignalDeckUITests */;
+		};
+		A0B1C2D62F00000100A9A001 /* Exceptions for "SignalDeck" folder in "SignalDeck" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 935CFE1F2EE5C75500549FAD /* SignalDeck */;
+			target = 938D55702F478E5B0002ABE0 /* SignalDeck */;
+		};
+		A1B2C3D82F70000100A9A001 /* Exceptions for "SignalDeckWidget" folder in "SignalDeckWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A1B2C3D02F70000100A9A001 /* SignalDeckWidget */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		935CFE222EE5C75500549FAD /* SignalDeck */ = {
+		938D55732F478E5B0002ABE0 /* SignalDeck */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				93CA2EE52EEDF1E5000163B6 /* Exceptions for "SignalDeck" folder in "SignalDeck" target */,
+				A0B1C2D62F00000100A9A001 /* Exceptions for "SignalDeck" folder in "SignalDeck" target */,
+				93BBBF832F5C0D9C00742601 /* Exceptions for "SignalDeck" folder in "SignalDeckTests" target */,
+				93BBBF842F5C0D9C00742601 /* Exceptions for "SignalDeck" folder in "SignalDeckUITests" target */,
 			);
 			path = SignalDeck;
 			sourceTree = "<group>";
 		};
-		935CFE302EE5C75700549FAD /* SignalDeckTests */ = {
+		938D55812F478E5C0002ABE0 /* SignalDeckTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SignalDeckTests;
 			sourceTree = "<group>";
 		};
-		935CFE3A2EE5C75700549FAD /* SignalDeckUITests */ = {
+		938D558B2F478E5C0002ABE0 /* SignalDeckUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SignalDeckUITests;
+			sourceTree = "<group>";
+		};
+		A1B2C3D72F70000100A9A001 /* SignalDeckWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A1B2C3D82F70000100A9A001 /* Exceptions for "SignalDeckWidget" folder in "SignalDeckWidget" target */,
+			);
+			path = SignalDeckWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		935CFE1D2EE5C75500549FAD /* Frameworks */ = {
+		938D556E2F478E5B0002ABE0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */,
+				93BBBF782F5C0D4500742601 /* FirebaseAILogic in Frameworks */,
+				A0B1C2D52F00000100A9A001 /* GoogleMobileAds in Frameworks */,
+				93BBBF762F5C0D4500742601 /* FirebaseAI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE2A2EE5C75700549FAD /* Frameworks */ = {
+		938D557B2F478E5C0002ABE0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE342EE5C75700549FAD /* Frameworks */ = {
+		938D55852F478E5C0002ABE0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D22F70000100A9A001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -90,22 +155,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		935CFE172EE5C75500549FAD = {
+		938D55682F478E5B0002ABE0 = {
 			isa = PBXGroup;
 			children = (
-				935CFE222EE5C75500549FAD /* SignalDeck */,
-				935CFE302EE5C75700549FAD /* SignalDeckTests */,
-				935CFE3A2EE5C75700549FAD /* SignalDeckUITests */,
-				935CFE212EE5C75500549FAD /* Products */,
+				938D55732F478E5B0002ABE0 /* SignalDeck */,
+				A1B2C3D72F70000100A9A001 /* SignalDeckWidget */,
+				938D55812F478E5C0002ABE0 /* SignalDeckTests */,
+				938D558B2F478E5C0002ABE0 /* SignalDeckUITests */,
+				938D55722F478E5B0002ABE0 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		935CFE212EE5C75500549FAD /* Products */ = {
+		938D55722F478E5B0002ABE0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				935CFE202EE5C75500549FAD /* SignalDeck.app */,
-				935CFE2D2EE5C75700549FAD /* SignalDeckTests.xctest */,
-				935CFE372EE5C75700549FAD /* SignalDeckUITests.xctest */,
+				938D55712F478E5B0002ABE0 /* SignalDeck.app */,
+				A1B2C3D42F70000100A9A001 /* SignalDeckWidget.appex */,
+				938D557E2F478E5C0002ABE0 /* SignalDeckTests.xctest */,
+				938D55882F478E5C0002ABE0 /* SignalDeckUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -113,139 +180,177 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		935CFE1F2EE5C75500549FAD /* SignalDeck */ = {
+		938D55702F478E5B0002ABE0 /* SignalDeck */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 935CFE412EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeck" */;
+			buildConfigurationList = 938D55922F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeck" */;
 			buildPhases = (
-				935CFE1C2EE5C75500549FAD /* Sources */,
-				935CFE1D2EE5C75500549FAD /* Frameworks */,
-				935CFE1E2EE5C75500549FAD /* Resources */,
+				938D556D2F478E5B0002ABE0 /* Sources */,
+				938D556E2F478E5B0002ABE0 /* Frameworks */,
+				938D556F2F478E5B0002ABE0 /* Resources */,
+				A1B2C3DA2F70000100A9A001 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1B2C3D62F70000100A9A001 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				935CFE222EE5C75500549FAD /* SignalDeck */,
+				938D55732F478E5B0002ABE0 /* SignalDeck */,
 			);
 			name = SignalDeck;
 			packageProductDependencies = (
-				F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */,
+				A0B1C2D42F00000100A9A001 /* GoogleMobileAds */,
+				93BBBF752F5C0D4500742601 /* FirebaseAI */,
+				93BBBF772F5C0D4500742601 /* FirebaseAILogic */,
 			);
 			productName = SignalDeck;
-			productReference = 935CFE202EE5C75500549FAD /* SignalDeck.app */;
+			productReference = 938D55712F478E5B0002ABE0 /* SignalDeck.app */;
 			productType = "com.apple.product-type.application";
 		};
-		935CFE2C2EE5C75700549FAD /* SignalDeckTests */ = {
+		938D557D2F478E5C0002ABE0 /* SignalDeckTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 935CFE442EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeckTests" */;
+			buildConfigurationList = 938D55952F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeckTests" */;
 			buildPhases = (
-				935CFE292EE5C75700549FAD /* Sources */,
-				935CFE2A2EE5C75700549FAD /* Frameworks */,
-				935CFE2B2EE5C75700549FAD /* Resources */,
+				938D557A2F478E5C0002ABE0 /* Sources */,
+				938D557B2F478E5C0002ABE0 /* Frameworks */,
+				938D557C2F478E5C0002ABE0 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				935CFE2F2EE5C75700549FAD /* PBXTargetDependency */,
+				938D55802F478E5C0002ABE0 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				935CFE302EE5C75700549FAD /* SignalDeckTests */,
+				938D55812F478E5C0002ABE0 /* SignalDeckTests */,
 			);
 			name = SignalDeckTests;
 			packageProductDependencies = (
 			);
 			productName = SignalDeckTests;
-			productReference = 935CFE2D2EE5C75700549FAD /* SignalDeckTests.xctest */;
+			productReference = 938D557E2F478E5C0002ABE0 /* SignalDeckTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		935CFE362EE5C75700549FAD /* SignalDeckUITests */ = {
+		938D55872F478E5C0002ABE0 /* SignalDeckUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 935CFE472EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeckUITests" */;
+			buildConfigurationList = 938D55982F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeckUITests" */;
 			buildPhases = (
-				935CFE332EE5C75700549FAD /* Sources */,
-				935CFE342EE5C75700549FAD /* Frameworks */,
-				935CFE352EE5C75700549FAD /* Resources */,
+				938D55842F478E5C0002ABE0 /* Sources */,
+				938D55852F478E5C0002ABE0 /* Frameworks */,
+				938D55862F478E5C0002ABE0 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				935CFE392EE5C75700549FAD /* PBXTargetDependency */,
+				938D558A2F478E5C0002ABE0 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				935CFE3A2EE5C75700549FAD /* SignalDeckUITests */,
+				938D558B2F478E5C0002ABE0 /* SignalDeckUITests */,
 			);
 			name = SignalDeckUITests;
 			packageProductDependencies = (
 			);
 			productName = SignalDeckUITests;
-			productReference = 935CFE372EE5C75700549FAD /* SignalDeckUITests.xctest */;
+			productReference = 938D55882F478E5C0002ABE0 /* SignalDeckUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A1B2C3D02F70000100A9A001 /* SignalDeckWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D92F70000100A9A001 /* Build configuration list for PBXNativeTarget "SignalDeckWidget" */;
+			buildPhases = (
+				A1B2C3D12F70000100A9A001 /* Sources */,
+				A1B2C3D22F70000100A9A001 /* Frameworks */,
+				A1B2C3D32F70000100A9A001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1B2C3D72F70000100A9A001 /* SignalDeckWidget */,
+			);
+			name = SignalDeckWidget;
+			packageProductDependencies = (
+			);
+			productName = SignalDeckWidget;
+			productReference = A1B2C3D42F70000100A9A001 /* SignalDeckWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		935CFE182EE5C75500549FAD /* Project object */ = {
+		938D55692F478E5B0002ABE0 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2610;
-				LastUpgradeCheck = 2620;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2630;
 				TargetAttributes = {
-					935CFE1F2EE5C75500549FAD = {
-						CreatedOnToolsVersion = 26.1.1;
-						LastSwiftMigration = 2610;
+					938D55702F478E5B0002ABE0 = {
+						CreatedOnToolsVersion = 26.2;
 					};
-					935CFE2C2EE5C75700549FAD = {
-						CreatedOnToolsVersion = 26.1.1;
-						TestTargetID = 935CFE1F2EE5C75500549FAD;
+					938D557D2F478E5C0002ABE0 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 938D55702F478E5B0002ABE0;
 					};
-					935CFE362EE5C75700549FAD = {
-						CreatedOnToolsVersion = 26.1.1;
-						TestTargetID = 935CFE1F2EE5C75500549FAD;
+					938D55872F478E5C0002ABE0 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 938D55702F478E5B0002ABE0;
+					};
+					A1B2C3D02F70000100A9A001 = {
+						CreatedOnToolsVersion = 26.2;
 					};
 				};
 			};
-			buildConfigurationList = 935CFE1B2EE5C75500549FAD /* Build configuration list for PBXProject "SignalDeck" */;
+			buildConfigurationList = 938D556C2F478E5B0002ABE0 /* Build configuration list for PBXProject "SignalDeck" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				es,
 				Base,
 			);
-			mainGroup = 935CFE172EE5C75500549FAD;
+			mainGroup = 938D55682F478E5B0002ABE0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A0B1C2D32F00000100A9A001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				93BBBF742F5C0D4500742601 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 935CFE212EE5C75500549FAD /* Products */;
+			productRefGroup = 938D55722F478E5B0002ABE0 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				935CFE1F2EE5C75500549FAD /* SignalDeck */,
-				935CFE2C2EE5C75700549FAD /* SignalDeckTests */,
-				935CFE362EE5C75700549FAD /* SignalDeckUITests */,
+				938D55702F478E5B0002ABE0 /* SignalDeck */,
+				A1B2C3D02F70000100A9A001 /* SignalDeckWidget */,
+				938D557D2F478E5C0002ABE0 /* SignalDeckTests */,
+				938D55872F478E5C0002ABE0 /* SignalDeckUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		935CFE1E2EE5C75500549FAD /* Resources */ = {
+		938D556F2F478E5B0002ABE0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE2B2EE5C75700549FAD /* Resources */ = {
+		938D557C2F478E5C0002ABE0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE352EE5C75700549FAD /* Resources */ = {
+		938D55862F478E5C0002ABE0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D32F70000100A9A001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -255,21 +360,28 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		935CFE1C2EE5C75500549FAD /* Sources */ = {
+		938D556D2F478E5B0002ABE0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE292EE5C75700549FAD /* Sources */ = {
+		938D557A2F478E5C0002ABE0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		935CFE332EE5C75700549FAD /* Sources */ = {
+		938D55842F478E5C0002ABE0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2C3D12F70000100A9A001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -279,20 +391,25 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		935CFE2F2EE5C75700549FAD /* PBXTargetDependency */ = {
+		938D55802F478E5C0002ABE0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 935CFE1F2EE5C75500549FAD /* SignalDeck */;
-			targetProxy = 935CFE2E2EE5C75700549FAD /* PBXContainerItemProxy */;
+			target = 938D55702F478E5B0002ABE0 /* SignalDeck */;
+			targetProxy = 938D557F2F478E5C0002ABE0 /* PBXContainerItemProxy */;
 		};
-		935CFE392EE5C75700549FAD /* PBXTargetDependency */ = {
+		938D558A2F478E5C0002ABE0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 935CFE1F2EE5C75500549FAD /* SignalDeck */;
-			targetProxy = 935CFE382EE5C75700549FAD /* PBXContainerItemProxy */;
+			target = 938D55702F478E5B0002ABE0 /* SignalDeck */;
+			targetProxy = 938D55892F478E5C0002ABE0 /* PBXContainerItemProxy */;
+		};
+		A1B2C3D62F70000100A9A001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B2C3D02F70000100A9A001 /* SignalDeckWidget */;
+			targetProxy = A1B2C3D52F70000100A9A001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		935CFE3F2EE5C75700549FAD /* Debug */ = {
+		938D55902F478E5C0002ABE0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -326,7 +443,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -346,17 +462,19 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		935CFE402EE5C75700549FAD /* Release */ = {
+		938D55912F478E5C0002ABE0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -390,7 +508,6 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -404,258 +521,277 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		935CFE422EE5C75700549FAD /* Debug */ = {
+		938D55932F478E5C0002ABE0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SignalDeck/SignalDeck.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
-				DEAD_CODE_STRIPPING = YES;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SignalDeck/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SignalDeck;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2026.06.02;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2026.10.14;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				XROS_DEPLOYMENT_TARGET = 26.1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
-		935CFE432EE5C75700549FAD /* Release */ = {
+		938D55942F478E5C0002ABE0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SignalDeck/SignalDeck.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
-				DEAD_CODE_STRIPPING = YES;
+				CURRENT_PROJECT_VERSION = 24;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SignalDeck/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SignalDeck;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2026.06.02;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2026.10.14;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				XROS_DEPLOYMENT_TARGET = 26.1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
-		935CFE452EE5C75700549FAD /* Debug */ = {
+		938D55962F478E5C0002ABE0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeckTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SignalDeck.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SignalDeck";
-				XROS_DEPLOYMENT_TARGET = 26.1;
 			};
 			name = Debug;
 		};
-		935CFE462EE5C75700549FAD /* Release */ = {
+		938D55972F478E5C0002ABE0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeckTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SignalDeck.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SignalDeck";
-				XROS_DEPLOYMENT_TARGET = 26.1;
 			};
 			name = Release;
 		};
-		935CFE482EE5C75700549FAD /* Debug */ = {
+		938D55992F478E5C0002ABE0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeckUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = SignalDeck;
-				XROS_DEPLOYMENT_TARGET = 26.1;
 			};
 			name = Debug;
 		};
-		935CFE492EE5C75700549FAD /* Release */ = {
+		938D559A2F478E5C0002ABE0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT25WXR9M5;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeckUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = SignalDeck;
-				XROS_DEPLOYMENT_TARGET = 26.1;
+			};
+			name = Release;
+		};
+		A1B2C3D72F70000200A9A001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SignalDeckWidget/SignalDeckWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = RT25WXR9M5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SignalDeckWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2026.10.14;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeck.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1B2C3D82F70000200A9A001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SignalDeckWidget/SignalDeckWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = RT25WXR9M5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SignalDeckWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2026.10.14;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.SignalDeck.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		935CFE1B2EE5C75500549FAD /* Build configuration list for PBXProject "SignalDeck" */ = {
+		938D556C2F478E5B0002ABE0 /* Build configuration list for PBXProject "SignalDeck" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				935CFE3F2EE5C75700549FAD /* Debug */,
-				935CFE402EE5C75700549FAD /* Release */,
+				938D55902F478E5C0002ABE0 /* Debug */,
+				938D55912F478E5C0002ABE0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		935CFE412EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeck" */ = {
+		938D55922F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeck" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				935CFE422EE5C75700549FAD /* Debug */,
-				935CFE432EE5C75700549FAD /* Release */,
+				938D55932F478E5C0002ABE0 /* Debug */,
+				938D55942F478E5C0002ABE0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		935CFE442EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeckTests" */ = {
+		938D55952F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeckTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				935CFE452EE5C75700549FAD /* Debug */,
-				935CFE462EE5C75700549FAD /* Release */,
+				938D55962F478E5C0002ABE0 /* Debug */,
+				938D55972F478E5C0002ABE0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		935CFE472EE5C75700549FAD /* Build configuration list for PBXNativeTarget "SignalDeckUITests" */ = {
+		938D55982F478E5C0002ABE0 /* Build configuration list for PBXNativeTarget "SignalDeckUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				935CFE482EE5C75700549FAD /* Debug */,
-				935CFE492EE5C75700549FAD /* Release */,
+				938D55992F478E5C0002ABE0 /* Debug */,
+				938D559A2F478E5C0002ABE0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D92F70000100A9A001 /* Build configuration list for PBXNativeTarget "SignalDeckWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D72F70000200A9A001 /* Debug */,
+				A1B2C3D82F70000200A9A001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -663,23 +799,41 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+		93BBBF742F5C0D4500742601 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.10.0;
+			};
+		};
+		A0B1C2D32F00000100A9A001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 12.13.0;
+				minimumVersion = 12.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */ = {
+		93BBBF752F5C0D4500742601 /* FirebaseAI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			package = 93BBBF742F5C0D4500742601 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAI;
+		};
+		93BBBF772F5C0D4500742601 /* FirebaseAILogic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 93BBBF742F5C0D4500742601 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAILogic;
+		};
+		A0B1C2D42F00000100A9A001 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A0B1C2D32F00000100A9A001 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 935CFE182EE5C75500549FAD /* Project object */;
+	rootObject = 938D55692F478E5B0002ABE0 /* Project object */;
 }
