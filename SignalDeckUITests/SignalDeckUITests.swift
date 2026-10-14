@@ -40,7 +40,7 @@ final class SignalDeckUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        for tab in ["Headlines", "Stacks", "Community", "Saved", "More"] {
+        for tab in ["Local", "Stacks", "Community", "Saved", "More"] {
             let button = app.tabBars.buttons[tab]
             XCTAssertTrue(button.waitForExistence(timeout: 10), "Missing tab: \(tab)")
             button.tap()

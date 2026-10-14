@@ -583,7 +583,7 @@ struct SignalDeckWidget: Widget {
             SignalDeckWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("SignalDeck")
-        .description("See SignalDeck headlines and town-desk updates from your Home Screen.")
+        .description("Top headlines from Riverhead and the North Fork on your Home Screen.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

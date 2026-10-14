@@ -26,12 +26,12 @@ struct BriefingView: View {
 
     @Query(sort: \Headline.fetchedAt, order: .reverse) private var allHeadlines: [Headline]
 
-    @AppStorage("sd_enable_national_slice") private var enableNationalSlicePref: Bool = false
+    @AppStorage("sd_enable_national_slice") private var enableNationalSlicePref: Bool = true
     @AppStorage("sd_priority_keywords") private var priorityKeywordsPref: String = ""
     @AppStorage("sd_muted_keywords") private var mutedKeywordsPref: String = ""
 
     // Local (briefing-only) filters
-    @State private var scope: RegionScope = .newEngland
+    @State private var scope: RegionScope = .all
     @State private var includeNational: Bool = false
     @State private var unreadOnly: Bool = false
     @State private var savedOnly: Bool = false
@@ -56,14 +56,14 @@ struct BriefingView: View {
                     .pickerStyle(.menu)
                     .onChange(of: scope) { _, newValue in
                         if newValue == .nationalSlice, !includeNational {
-                            scope = .newEngland
+                            scope = .all
                         }
                     }
 
                     Toggle("Include National stories", isOn: $includeNational)
                         .onChange(of: includeNational) { _, newValue in
                             if !newValue, scope == .nationalSlice {
-                                scope = .newEngland
+                                scope = .all
                             }
                         }
 
@@ -140,14 +140,14 @@ struct BriefingView: View {
                 searchText = store.searchText
 
                 if !includeNational, scope == .nationalSlice {
-                    scope = .newEngland
+                    scope = .all
                 }
             }
         }
     }
 
     private var effectiveScope: RegionScope {
-        if !includeNational, scope == .nationalSlice { return .newEngland }
+        if !includeNational, scope == .nationalSlice { return .all }
         return scope
     }
 

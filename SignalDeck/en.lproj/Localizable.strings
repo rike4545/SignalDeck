@@ -266,3 +266,17 @@
 "Also following your iPhone's Reduce Motion setting." = "Also following your iPhone's Reduce Motion setting.";
 "Sections, sources, briefings, notes, recent reads, and app settings." = "Sections, sources, briefings, notes, recent reads, and app settings.";
 "Membership, accessibility, alerts, and privacy controls." = "Membership, accessibility, alerts, and privacy controls.";
+
+/* SignalDeck: copy for a source-agnostic app */
+"Local" = "Local";
+"Made in Riverhead, NY" = "Made in Riverhead, NY";
+"Start local." = "Start local.";
+"Riverhead and North Fork headlines, public records, and neighbor-to-neighbor reporting. Follow any other source in Stacks." = "Riverhead and North Fork headlines, public records, and neighbor-to-neighbor reporting. Follow any other source in Stacks.";
+"Public Records" = "Public Records";
+"SignalDeck. Start local. Riverhead and North Fork headlines and public records, plus any source you follow in Stacks." = "SignalDeck. Start local. Riverhead and North Fork headlines and public records, plus any source you follow in Stacks.";
+"Browse Riverhead and North Fork headlines by news, obituaries, traffic, and weather." = "Browse Riverhead and North Fork headlines by news, obituaries, traffic, and weather.";
+"Reporting notes and civic context for Riverhead and the North Fork." = "Reporting notes and civic context for Riverhead and the North Fork.";
+"Follow the sources you trust, see every outlet's take on a story in one stack, and read it on the publisher's own page. Ads stay out of your way." = "Follow the sources you trust, see every outlet's take on a story in one stack, and read it on the publisher's own page. Ads stay out of your way.";
+"Local headlines, stacks from any source you add, community links, and recents are all one tap away from the tab bar." = "Local headlines, stacks from any source you add, community links, and recents are all one tap away from the tab bar.";
+"SignalDeck is a news reader that starts local. It brings Riverhead and North Fork headlines together with story stacks from any RSS or Atom source you follow, plus saved stories, meeting notes, and recent reads, and it always sends you to the publisher's own page." = "SignalDeck is a news reader that starts local. It brings Riverhead and North Fork headlines together with story stacks from any RSS or Atom source you follow, plus saved stories, meeting notes, and recent reads, and it always sends you to the publisher's own page.";
+"Briefings built for public meetings, civic context, and follow-ups, starting with Riverhead." = "Briefings built for public meetings, civic context, and follow-ups, starting with Riverhead.";

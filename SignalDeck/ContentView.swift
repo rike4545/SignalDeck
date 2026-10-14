@@ -23,7 +23,7 @@ struct ContentView: View {
         let activeViewStyle = appSettings.viewStyle
 
         TabView(selection: $selectedTab) {
-            Tab("Headlines", systemImage: "newspaper.fill", value: RootTab.headlines) {
+            Tab("Local", systemImage: "newspaper.fill", value: RootTab.headlines) {
                 HeadlinesView(savedStore: savedStore, readStore: readStore)
             }
 
@@ -76,7 +76,7 @@ struct ContentView: View {
             guard let pendingTab else { return }
             selectedTab = pendingTab
             notificationRouter.pendingTab = nil
-            A11y.announce(pendingTab == .stacks ? String(localized: "Stacks") : String(localized: "Headlines"))
+            A11y.announce(pendingTab == .stacks ? String(localized: "Stacks") : String(localized: "Local"))
         }
     }
 
@@ -101,7 +101,7 @@ struct LocalSignatureFooter: View {
             Text("App Created and Coded Locally")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
-            Text("Riverhead On The Record")
+            Text("Made in Riverhead, NY")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
         }
@@ -247,7 +247,7 @@ private struct HeadlinesView: View {
                     }
                 }
             }
-            .navigationTitle("Headlines")
+            .navigationTitle("Local")
             .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .automatic)
             .toolbarBackground(BrandTheme.chromeSurface(for: appSettings.effectiveHighContrast), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -1394,7 +1394,7 @@ private struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Allowed Publisher Hosts")
                         .font(.subheadline.weight(.semibold))
-                    TextField("riverheadlocal.com", text: $appSettings.allowedPublisherHostsText, axis: .vertical)
+                    TextField("example-news.com", text: $appSettings.allowedPublisherHostsText, axis: .vertical)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Text("Comma-separated hostnames. If this list is filled in, only those publishers appear in the feed.")
@@ -1605,7 +1605,7 @@ private struct MoreView: View {
                         } label: {
                             MoreRow(
                                 title: "Sections",
-                                subtitle: "Browse Riverhead headlines by news, obituaries, traffic, and weather.",
+                                subtitle: "Browse Riverhead and North Fork headlines by news, obituaries, traffic, and weather.",
                                 systemImage: "square.grid.2x2"
                             )
                         }
@@ -1890,7 +1890,7 @@ private struct CommunityView: View {
                     } label: {
                         CommunityActionRow(
                             title: "Town Desk Briefing",
-                            subtitle: "Original Riverhead Local reporting notes and civic context.",
+                            subtitle: "Reporting notes and civic context for Riverhead and the North Fork.",
                             systemImage: "newspaper"
                         )
                     }
@@ -2826,7 +2826,7 @@ private struct WelcomeOnboardingView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Welcome to SignalDeck")
                             .font(.largeTitle.weight(.bold))
-                        Text("Get straight to the local news, save stories for later, and keep the app feeling calm before sponsored placements appear.")
+                        Text("Follow the sources you trust, see every outlet's take on a story in one stack, and read it on the publisher's own page. Ads stay out of your way.")
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }
@@ -2840,7 +2840,7 @@ private struct WelcomeOnboardingView: View {
                     onboardingCard(
                         title: "Catch up fast",
                         systemImage: "newspaper.fill",
-                        body: "Headlines, sections, community links, and recents are all one tap away from the tab bar."
+                        body: "Local headlines, stacks from any source you add, community links, and recents are all one tap away from the tab bar."
                     )
 
                     onboardingCard(
@@ -3254,10 +3254,10 @@ private struct HeadlinesHeroCard: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Riverhead, First.")
+                Text("Start local.")
                     .font(heroTitleFont)
                     .foregroundStyle(titleForeground)
-                Text("Riverhead and North Fork headlines, public records, and neighbor-to-neighbor reporting.")
+                Text("Riverhead and North Fork headlines, public records, and neighbor-to-neighbor reporting. Follow any other source in Stacks.")
                     .font(heroSubtitleFont)
                     .foregroundStyle(subtitleForeground)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3266,16 +3266,16 @@ private struct HeadlinesHeroCard: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
                     Label("Headlines", systemImage: "newspaper")
-                    Label("Town Hall", systemImage: "building.columns")
-                    Label("North Fork", systemImage: "water.waves")
+                    Label("Public Records", systemImage: "building.columns")
+                    Label("Stacks", systemImage: "square.stack.3d.up")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(tagForeground)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Headlines", systemImage: "newspaper")
-                    Label("Town Hall", systemImage: "building.columns")
-                    Label("North Fork", systemImage: "water.waves")
+                    Label("Public Records", systemImage: "building.columns")
+                    Label("Stacks", systemImage: "square.stack.3d.up")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(tagForeground)
@@ -3304,7 +3304,7 @@ private struct HeadlinesHeroCard: View {
         )
         .shadow(color: BrandTheme.cardShadow(for: appSettings.effectiveHighContrast, reduceMotion: false), radius: 16, x: 0, y: 8)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("SignalDeck. Riverhead first. Headlines, town hall, and North Fork reporting.")
+        .accessibilityLabel("SignalDeck. Start local. Riverhead and North Fork headlines and public records, plus any source you follow in Stacks.")
     }
 }
 
@@ -3529,7 +3529,7 @@ private struct AboutPrivacyView: View {
                     Group {
                         Text("About SignalDeck")
                             .font(.title2.weight(.bold))
-                        Text("SignalDeck is a local-news reader focused on headlines, story stacks from the sources you follow, saved stories, meeting notes, recent reads, and direct access to each publisher's original pages.")
+                        Text("SignalDeck is a news reader that starts local. It brings Riverhead and North Fork headlines together with story stacks from any RSS or Atom source you follow, plus saved stories, meeting notes, and recent reads, and it always sends you to the publisher's own page.")
                             .font(.body)
                         Text("The app is designed for headline discovery and research access to publisher pages rather than reproducing articles inside the app.")
                             .font(.body)

@@ -53,7 +53,7 @@ final class MeetingNotePolishService {
         }
 
         let prompt = """
-        You are polishing a reporter's meeting note for a local news app.
+        You are polishing a reporter's meeting note for a news app.
 
         Rules:
         - Only use facts already present in the note.

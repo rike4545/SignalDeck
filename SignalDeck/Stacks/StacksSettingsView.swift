@@ -31,8 +31,8 @@ struct StacksSettingsView: View {
     @AppStorage("sd_max_total_headlines") private var maxTotalHeadlines: Int = 8000
     @AppStorage("sd_refresh_concurrency") private var refreshConcurrency: Int = 6
 
-    @AppStorage("sd_enable_national_slice") private var enableNationalSliceStored: Bool = false
-    @AppStorage("sd_home_scope") private var homeScopeRaw: String = RegionScope.newEngland.rawValue
+    @AppStorage("sd_enable_national_slice") private var enableNationalSliceStored: Bool = true
+    @AppStorage("sd_home_scope") private var homeScopeRaw: String = RegionScope.all.rawValue
 
     var body: some View {
         Form {
@@ -43,10 +43,10 @@ struct StacksSettingsView: View {
                     }
                 }
                 .onChange(of: homeScopeRaw) { _, newValue in
-                    store.scope = RegionScope(rawValue: newValue) ?? .newEngland
+                    store.scope = RegionScope(rawValue: newValue) ?? .all
                 }
                 .onAppear {
-                    store.scope = RegionScope(rawValue: homeScopeRaw) ?? .newEngland
+                    store.scope = RegionScope(rawValue: homeScopeRaw) ?? .all
                 }
 
                 Toggle("Show National slice", isOn: Binding(

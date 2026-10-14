@@ -80,7 +80,7 @@ struct TownDeskBriefingView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Town Desk Briefing")
                         .font(.title2.weight(.bold))
-                    Text("Original SignalDeck briefings built for public meetings, civic context, and follow-ups.")
+                    Text("Briefings built for public meetings, civic context, and follow-ups, starting with Riverhead.")
                         .font(BrandTheme.bodyFont())
                         .foregroundStyle(.secondary)
                 }

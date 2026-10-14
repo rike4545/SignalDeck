@@ -33,7 +33,7 @@ struct HomeView: View {
     @AppStorage("sd_collapsed_stacks") private var collapsedStacksRaw: String = ""
 
     // Mirror SettingsView’s persisted preferences (source-of-truth for UI prefs)
-    @AppStorage("sd_enable_national_slice") private var enableNationalSlicePref: Bool = false
+    @AppStorage("sd_enable_national_slice") private var enableNationalSlicePref: Bool = true
     @AppStorage("sd_priority_keywords") private var priorityKeywordsPref: String = ""
     @AppStorage("sd_muted_keywords") private var mutedKeywordsPref: String = ""
 
@@ -123,13 +123,13 @@ struct HomeView: View {
                 applyPreferencesToStore()
 
                 if !store.enableNationalSlice, store.scope == .nationalSlice {
-                    store.scope = .newEngland
+                    store.scope = .all
                 }
             }
             .onChange(of: enableNationalSlicePref) { _, _ in
                 applyPreferencesToStore()
                 if !store.enableNationalSlice, store.scope == .nationalSlice {
-                    store.scope = .newEngland
+                    store.scope = .all
                 }
             }
             .onChange(of: priorityKeywordsPref) { _, _ in applyPreferencesToStore() }
@@ -260,7 +260,7 @@ struct HomeView: View {
     }
 
     private var effectiveScope: RegionScope {
-        if !enableNationalSlicePref, store.scope == .nationalSlice { return .newEngland }
+        if !enableNationalSlicePref, store.scope == .nationalSlice { return .all }
         return store.scope
     }
 
@@ -269,7 +269,7 @@ struct HomeView: View {
             get: { effectiveScope },
             set: { newValue in
                 if newValue == .nationalSlice, !enableNationalSlicePref {
-                    store.scope = .newEngland
+                    store.scope = .all
                 } else {
                     store.scope = newValue
                 }
@@ -973,7 +973,7 @@ private struct FilterSheet: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    Text("Tip: Use short phrases. Example: tesla, riverhead, zoning, metrorail")
+                    Text("Tip: Use short phrases. Example: zoning, school budget, ferry, wildfire")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -989,7 +989,7 @@ private struct FilterSheet: View {
             .onChange(of: enableNationalSlice) { _, newValue in
                 store.enableNationalSlice = newValue
                 if !newValue, store.scope == .nationalSlice {
-                    store.scope = .newEngland
+                    store.scope = .all
                 }
             }
             .onChange(of: priorityKeywords) { _, newValue in store.priorityKeywordsRaw = newValue }

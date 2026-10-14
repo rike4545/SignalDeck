@@ -33,7 +33,7 @@ struct ToastMessage: Identifiable, Hashable, Sendable {
 final class StacksStore: ObservableObject {
 
     @Published var searchText: String = ""
-    @Published var scope: RegionScope = .newEngland
+    @Published var scope: RegionScope = .all
     @Published var enableNationalSlice: Bool = false
     @Published var unreadOnly: Bool = false
     @Published var savedOnly: Bool = false
@@ -75,7 +75,8 @@ final class StacksStore: ObservableObject {
         if let raw = d.string(forKey: "sd_home_scope"), let sc = RegionScope(rawValue: raw) {
             self.scope = sc
         }
-        self.enableNationalSlice = d.bool(forKey: "sd_enable_national_slice")
+        // On by default so sources added with the National region show up without a settings trip.
+        self.enableNationalSlice = d.object(forKey: "sd_enable_national_slice") as? Bool ?? true
         self.unreadOnly = d.bool(forKey: "sd_unread_only")
         self.savedOnly = d.bool(forKey: "sd_saved_only")
         self.priorityKeywordsRaw = d.string(forKey: "sd_priority_keywords") ?? ""
