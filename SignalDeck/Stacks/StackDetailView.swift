@@ -5,7 +5,6 @@ struct StackDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(AppSettingsStore.self) private var appSettings
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppExperienceStore.self) private var appExperience
     @EnvironmentObject private var store: StacksStore
     let stack: StoryStack
@@ -40,7 +39,7 @@ struct StackDetailView: View {
             }
 
             // Sponsored area, clearly separated and labeled, after the coverage list (AdMob LocalAD134).
-            if !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds {
+            if appExperience.canShowAds {
                 Section {
                     HeadlinesBannerCard()
                         .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))

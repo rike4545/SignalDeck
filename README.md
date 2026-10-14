@@ -4,7 +4,7 @@ SignalDeck is a SwiftUI news reader for iOS. This version merges the former Rive
 SignalDeck:
 
 - **Riverhead-first headlines** – sections, community desk, meeting notes, widget, breaking-news alerts,
-  ad-free subscription (from RiverheadLocal).
+  AdMob-supported (from RiverheadLocal).
 - **Story stacks** – bring-your-own RSS/Atom sources grouped into regional stacks, with feed discovery,
   OPML import/export, source health and back-off, and a shareable briefing (the original SignalDeck).
 
@@ -28,8 +28,8 @@ Xcode 26 or later, iOS 26.2 or later. Open `SignalDeck.xcodeproj`, choose a deve
 ## Identifiers
 
 Bundle ID `Me.SignalDeck` (widget `Me.SignalDeck.widget`), App Group `group.Me.SignalDeck.shared`,
-URL scheme `signaldeck://`, widget kind `SignalDeckWidget`, subscription products
-`com.signaldeck.adfree.monthly` and `com.signaldeck.supportlocaljournalism.monthly`.
+URL scheme `signaldeck://`, widget kind `SignalDeckWidget`. The app is free and supported by ads only;
+there are no subscriptions or in-app purchases.
 
 The RiverheadLocal app is discontinued; its features live on here. See
 [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for the setup that must be done in Apple, Firebase

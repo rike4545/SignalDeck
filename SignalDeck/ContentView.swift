@@ -156,7 +156,6 @@ private extension View {
 private struct HeadlinesView: View {
     private static let initialBrowsePreferences = HeadlinesBrowsePreferences.load()
 
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppExperienceStore.self) private var appExperience
     @Environment(AppSettingsStore.self) private var appSettings
     @Environment(NotificationRouter.self) private var notificationRouter
@@ -221,7 +220,7 @@ private struct HeadlinesView: View {
     }
 
     private var canShowAds: Bool {
-        !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds
+        appExperience.canShowAds
     }
 
     var body: some View {
@@ -616,7 +615,6 @@ private struct HeadlinesView: View {
 private struct SectionsView: View {
     /// True when pushed from another NavigationStack (More), so we don't nest stacks.
     var embedded = false
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppSettingsStore.self) private var appSettings
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let savedStore: SavedArticlesStore
@@ -644,15 +642,13 @@ private struct SectionsView: View {
                     ExperimentalSectionsDashboard(
                         summaries: sectionSummaries,
                         isLoading: model.isLoading,
-                        lastUpdated: model.lastUpdated,
-                        subscriptionStore: subscriptionStore
+                        lastUpdated: model.lastUpdated
                     )
                 } else {
                     SectionsListContent(
                         summaries: sectionSummaries,
                         isLoading: model.isLoading,
                         lastUpdated: model.lastUpdated,
-                        subscriptionStore: subscriptionStore,
                         horizontalSizeClass: horizontalSizeClass
                     )
                 }
@@ -693,7 +689,6 @@ private struct ExperimentalSectionsDashboard: View {
     let summaries: [SectionSummary]
     let isLoading: Bool
     let lastUpdated: Date?
-    let subscriptionStore: SubscriptionStore
 
     private var columns: [GridItem] {
         horizontalSizeClass == .regular
@@ -711,7 +706,7 @@ private struct ExperimentalSectionsDashboard: View {
                     isLoading: isLoading
                 )
 
-                if !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds {
+                if appExperience.canShowAds {
                     HeadlinesBannerCard()
                 }
 
@@ -737,7 +732,6 @@ private struct SectionsListContent: View {
     let summaries: [SectionSummary]
     let isLoading: Bool
     let lastUpdated: Date?
-    let subscriptionStore: SubscriptionStore
     let horizontalSizeClass: UserInterfaceSizeClass?
 
     var body: some View {
@@ -752,7 +746,7 @@ private struct SectionsListContent: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
-                if !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds {
+                if appExperience.canShowAds {
                     HeadlinesBannerCard()
                         .listRowInsets(DeviceLayout.rowInsets(top: 4, bottom: 8, sizeClass: horizontalSizeClass))
                         .listRowSeparator(.hidden)
@@ -1282,13 +1276,11 @@ private struct RecentsView: View {
 }
 
 private struct SettingsView: View {
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppSettingsStore.self) private var appSettings
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let savedStore: SavedArticlesStore
     let readStore: ReadHistoryStore
     let notesStore: MeetingNotesStore
-    @State private var showingSubscriptionSheet = false
     @State private var selectedSettingsURL: IdentifiedURL?
     @State private var showingAboutPrivacy = false
     @Environment(\.openURL) private var openURL
@@ -1297,68 +1289,11 @@ private struct SettingsView: View {
         @Bindable var appSettings = appSettings
 
         List {
-            Section("Membership") {
-                Button {
-                    showingSubscriptionSheet = true
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: subscriptionStore.hasAdFreeAccess ? "checkmark.seal.fill" : "rectangle.badge.minus")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(subscriptionStore.hasAdFreeAccess ? BrandTheme.accentDark : BrandTheme.accent)
-                            .frame(width: 28)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(subscriptionStore.hasAdFreeAccess ? "Ad-Free Active" : "Go Ad-Free")
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            Text(subscriptionStore.hasAdFreeAccess ? "Manage or restore your monthly subscription." : "Remove ads for $3.99 per month.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens subscription options")
-
-                Button {
-                    openURL(AppLinks.manageSubscriptions)
-                } label: {
-                    settingsActionRow(
-                        title: "Manage Subscription",
-                        subtitle: "Open your App Store subscriptions screen.",
-                        systemImage: "creditcard"
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens App Store subscription management")
-
-                Button {
-                    Task {
-                        await subscriptionStore.restorePurchases()
-                    }
-                } label: {
-                    settingsActionRow(
-                        title: "Restore Purchases",
-                        subtitle: "Check App Store purchases for existing ad-free access.",
-                        systemImage: "arrow.clockwise"
-                    )
-                }
-                .buttonStyle(.plain)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Ads help reduce the administrative cost for app development and Apple Developer Program fees.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 2)
-                .accessibilityElement(children: .combine)
+            Section("Ads") {
+                Text("SignalDeck is free. Ads help cover app development and Apple Developer Program fees. Ads are always labeled and appear between stories, never over the controls.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 2)
             }
 
             Section("Accessibility") {
@@ -1550,11 +1485,6 @@ private struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(BrandTheme.chromeSurface(for: appSettings.effectiveHighContrast), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .sheet(isPresented: $showingSubscriptionSheet) {
-            SubscriptionSheetView()
-                .presentationDetents(horizontalSizeClass == .regular ? [.large] : [.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
         .sheet(item: $selectedSettingsURL) { identified in
             SafariView(url: identified.url)
                 .ignoresSafeArea()
@@ -1731,7 +1661,7 @@ private struct MoreView: View {
                         } label: {
                             MoreRow(
                                 title: "Settings",
-                                subtitle: "Membership, accessibility, alerts, and privacy controls.",
+                                subtitle: "Accessibility, alerts, and privacy controls.",
                                 systemImage: "gearshape.fill"
                             )
                         }
@@ -1914,7 +1844,6 @@ private struct AppViewStylePreviewCard: View {
 
 private struct CommunityView: View {
     @Environment(AppExperienceStore.self) private var appExperience
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppSettingsStore.self) private var appSettings
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
@@ -1946,7 +1875,7 @@ private struct CommunityView: View {
                     .listRowBackground(Color.clear)
                 }
 
-                if !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds {
+                if appExperience.canShowAds {
                     Section {
                         HeadlinesBannerCard()
                             .listRowInsets(DeviceLayout.rowInsets(top: 4, bottom: 8, sizeClass: horizontalSizeClass))
@@ -3609,7 +3538,7 @@ private struct AboutPrivacyView: View {
                     Group {
                         Text("Privacy Summary")
                             .font(.headline)
-                        Text("This app stores saved articles, recent reads, meeting notes, follow-up reminders, ad-free status, and accessibility preferences on-device to personalize the reading experience. The app also opens publisher webpages in a browser view and loads Google AdMob advertisements unless you have an active ad-free subscription.")
+                        Text("This app stores saved articles, recent reads, meeting notes, follow-up reminders, and accessibility preferences on-device to personalize the reading experience. The app also opens publisher webpages in a browser view and loads Google AdMob advertisements.")
                             .font(.body)
                         Text("AdMob may collect data needed to serve and measure ads. Publisher website pages you open may apply their own cookies, analytics, and site policies.")
                             .font(.body)

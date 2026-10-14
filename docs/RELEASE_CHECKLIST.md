@@ -4,19 +4,17 @@ The project now uses the original SignalDeck identity (`Me.SignalDeck`). The cod
 steps below; until they are done, parts of the app will not work.
 
 ## 1. Apple Developer portal
-- [ ] Confirm App ID `Me.SignalDeck` exists. Add **App Groups**, **In-App Purchase**, and **Push/Background
-      Modes** as needed.
+- [ ] Confirm App ID `Me.SignalDeck` exists. Add **App Groups** (no In-App Purchase capability needed).
 - [ ] Create App Group `group.Me.SignalDeck.shared` and enable it on **both** App IDs:
       `Me.SignalDeck` and `Me.SignalDeck.widget` (create the widget App ID if missing).
 - [ ] Let Xcode regenerate provisioning profiles (automatic signing, team `RT25WXR9M5`).
 
 ## 2. App Store Connect (record 6756245743)
-- [ ] Create the two auto-renewable subscriptions in one subscription group:
-      `com.signaldeck.adfree.monthly` (ad-free, $3.99) and `com.signaldeck.supportlocaljournalism.monthly`.
-      Product IDs must match `SubscriptionConfig` exactly. Add review screenshots and metadata.
+- [ ] No subscriptions or in-app purchases are used. If the record still has subscriptions from earlier plans, leave them unsubmitted
+      or remove them, and answer "No" to in-app purchases in the app information.
 - [ ] Version `2026.10.14`, build `24` (app and widget). Raise both if you have already uploaded higher numbers.
-- [ ] Update description, keywords, screenshots, and the **App Privacy** answers (ads, on-device notes,
-      user-added feeds, Firebase AI for meeting-note polish).
+- [ ] Update description, keywords, screenshots, and the **App Privacy** answers (ads/AdMob, on-device notes,
+      user-added feeds, Firebase AI for meeting-note polish; no purchases).
 - [ ] Add a support/contact URL; the About screen invites publishers to contact you for feed removal.
 - [ ] Existing SignalDeck users upgrade in place. Their stored headline excerpts/images are purged at launch.
 

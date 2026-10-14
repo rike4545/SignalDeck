@@ -22,7 +22,6 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var store: StacksStore
     @Environment(AppSettingsStore.self) private var appSettings
-    @Environment(SubscriptionStore.self) private var subscriptionStore
     @Environment(AppExperienceStore.self) private var appExperience
 
     // Keep query simple & fast; we’ll do final ordering in computeStacks() using effective freshness.
@@ -237,9 +236,9 @@ struct HomeView: View {
         }
     }
 
-    /// AdMob (LocalAD134 banner) shows only for non-subscribers and respects the app-wide ad pacing.
+    /// AdMob (LocalAD134 banner) shows only and respects the app-wide ad pacing.
     private var showsAds: Bool {
-        !subscriptionStore.hasAdFreeAccess && appExperience.canShowAds
+        appExperience.canShowAds
     }
 
     // MARK: - Preferences sync

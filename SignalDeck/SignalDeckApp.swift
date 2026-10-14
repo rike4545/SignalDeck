@@ -40,7 +40,6 @@ enum AdMobConfig {
 struct SignalDeckApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var subscriptionStore = SubscriptionStore()
     @State private var appSettings = AppSettingsStore()
     @State private var appExperience = AppExperienceStore()
     @State private var notificationRouter = NotificationRouter()
@@ -64,7 +63,6 @@ struct SignalDeckApp: App {
                     ContentView()
                 }
             }
-            .environment(subscriptionStore)
             .environment(appSettings)
             .environment(appExperience)
             .environment(notificationRouter)

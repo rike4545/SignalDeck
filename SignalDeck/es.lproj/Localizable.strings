@@ -64,7 +64,6 @@
 "Purchases restored." = "Compras restauradas.";
 "No active subscription was found." = "No se encontró una suscripción activa.";
 "Restore failed. Please try again." = "La restauración falló. Inténtalo de nuevo.";
-"The ad-free subscription product is missing." = "Falta el producto de suscripción sin anuncios.";
 "Could not load subscription pricing." = "No se pudo cargar el precio de la suscripción.";
 "%d stories" = "%d historias";
 "Updated %@" = "Actualizado %@";
@@ -118,15 +117,11 @@
 "Articles you open will appear here." = "Los artículos que abras aparecerán aquí.";
 "Recently read" = "Leído recientemente";
 "Clear" = "Borrar";
-"Membership" = "Membresía";
-"Ad-Free Active" = "Sin anuncios activo";
-"Go Ad-Free" = "Quitar anuncios";
 "Manage or restore your monthly subscription." = "Administra o restaura tu suscripción mensual.";
 "Remove ads for $3.99 per month." = "Quita los anuncios por $3.99 al mes.";
 "Manage Subscription" = "Administrar suscripción";
 "Open your App Store subscriptions screen." = "Abre la pantalla de suscripciones de App Store.";
 "Restore Purchases" = "Restaurar compras";
-"Check App Store purchases for existing ad-free access." = "Revisa las compras de App Store para encontrar acceso sin anuncios.";
 "Reader text and in-app cards update immediately." = "El texto del lector y las tarjetas de la app se actualizan inmediatamente.";
 "Higher Contrast" = "Mayor contraste";
 "Reduce Motion" = "Reducir movimiento";

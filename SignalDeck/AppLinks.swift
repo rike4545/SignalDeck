@@ -9,7 +9,6 @@ enum AppRoute: Equatable {
 enum AppLinks {
     static let appScheme = "signaldeck"
     static let appSchemes = ["signaldeck"]
-    static let manageSubscriptions = requiredURL("https://apps.apple.com/account/subscriptions")
     static let widgetHeadlinesURL = requiredURL("signaldeck://headlines")
     static let publisherContactURL = requiredURL("https://riverheadlocal.com/contact-us/")
 

@@ -1,6 +1,6 @@
 // Publisher-respect rules shared by every feed path in SignalDeck.
 //
-// SignalDeck is a commercial app (ads / subscription), so it is built to avoid "free riding" on
+// SignalDeck is a commercial app (supported by ads), so it is built to avoid "free riding" on
 // publishers' newsgathering (see Associated Press v. Meltwater U.S. Holdings, 931 F. Supp. 2d 537
 // (S.D.N.Y. 2013), and the AP v. All Headline News "hot news" settlement). In practice:
 //

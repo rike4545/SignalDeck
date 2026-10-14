@@ -4,7 +4,7 @@ Ordered roughly by value to readers versus effort. All keep to the [content poli
 
 ## Publisher-friendly (strengthens the legal and ethical footing)
 1. **Support the publisher**: per-story "Subscribe / open in the publisher's app" links, and a share of the
-   ad-free subscription paid out to participating local publishers. Click-through counts per publisher make
+   ad revenue shared with participating local publishers. Click-through counts per publisher make
    the value you send them visible.
 2. **Publisher partnerships**: invite Riverhead Local, Suffolk Times, and Northforker to approve inclusion
    in writing; then add a "Verified partner" badge.

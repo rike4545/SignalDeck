@@ -64,7 +64,6 @@
 "Purchases restored." = "Purchases restored.";
 "No active subscription was found." = "No active subscription was found.";
 "Restore failed. Please try again." = "Restore failed. Please try again.";
-"The ad-free subscription product is missing." = "The ad-free subscription product is missing.";
 "Could not load subscription pricing." = "Could not load subscription pricing.";
 "%d stories" = "%d stories";
 "Updated %@" = "Updated %@";
@@ -118,15 +117,11 @@
 "Articles you open will appear here." = "Articles you open will appear here.";
 "Recently read" = "Recently read";
 "Clear" = "Clear";
-"Membership" = "Membership";
-"Ad-Free Active" = "Ad-Free Active";
-"Go Ad-Free" = "Go Ad-Free";
 "Manage or restore your monthly subscription." = "Manage or restore your monthly subscription.";
 "Remove ads for $3.99 per month." = "Remove ads for $3.99 per month.";
 "Manage Subscription" = "Manage Subscription";
 "Open your App Store subscriptions screen." = "Open your App Store subscriptions screen.";
 "Restore Purchases" = "Restore Purchases";
-"Check App Store purchases for existing ad-free access." = "Check App Store purchases for existing ad-free access.";
 "Reader text and in-app cards update immediately." = "Reader text and in-app cards update immediately.";
 "Higher Contrast" = "Higher Contrast";
 "Reduce Motion" = "Reduce Motion";

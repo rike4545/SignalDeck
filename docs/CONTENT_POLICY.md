@@ -1,6 +1,6 @@
 # Content policy: don't free-ride on publishers
 
-SignalDeck shows ads and sells an ad-free subscription, so it is a commercial news product. The design
+SignalDeck is free and supported by ads, so it is a commercial news product. The design
 follows the logic of two news-aggregation disputes:
 
 - ***Associated Press v. Meltwater U.S. Holdings*** (S.D.N.Y. 2013). Meltwater scraped news sites and sold
