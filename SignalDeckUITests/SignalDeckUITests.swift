@@ -2,7 +2,9 @@
 //  SignalDeckUITests.swift
 //  SignalDeckUITests
 //
-//  Created by Bryan on 12/7/25.
+//  Created by Bryan on 2/19/26.
+//  File Created and Coded by Bryan Carroll, Riverhead, NY.
+//  All rights reserved. Copyright 2026.
 //
 
 import XCTest
@@ -29,6 +31,33 @@ final class SignalDeckUITests: XCTestCase {
         app.launch()
 
         // Use XCTAssert and related functions to verify your tests produce the correct results.
+    }
+
+    /// Xcode's built-in accessibility audit on each tab: contrast, hit-region size, clipped text,
+    /// missing labels, and Dynamic Type problems.
+    @MainActor
+    func testAccessibilityAuditOnEveryTab() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        for tab in ["Local", "Stacks", "Community", "Saved", "More"] {
+            let button = app.tabBars.buttons[tab]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), "Missing tab: \(tab)")
+            button.tap()
+            try app.performAccessibilityAudit()
+        }
+    }
+
+    @MainActor
+    func testStacksRunsWithAccessibilityTextSize() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+
+        let stacks = app.tabBars.buttons["Stacks"]
+        XCTAssertTrue(stacks.waitForExistence(timeout: 10))
+        stacks.tap()
+        try app.performAccessibilityAudit(for: [.dynamicType, .textClipped])
     }
 
     @MainActor
