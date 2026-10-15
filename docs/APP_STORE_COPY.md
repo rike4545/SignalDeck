@@ -12,8 +12,8 @@ Local-first news, in stacks
 ## Promotional text (154/170)
 Start with Riverhead and North Fork headlines, then follow any news source you like. Every story opens on the publisher's own page. Free, with no account.
 
-## Keywords (101/100)
-news,rss,atom,feed reader,local,riverhead,north fork,long island,headlines,briefing,accessible,widget
+## Keywords (94/100)
+news,rss,atom,feed reader,local,riverhead,north fork,long island,headlines,briefing,accessible
 
 ## Description (1670/4000)
 SignalDeck is a news reader that starts local and grows with the sources you follow.
