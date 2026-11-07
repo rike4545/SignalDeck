@@ -68,7 +68,8 @@ struct HomeView: View {
                         .listRowSeparator(.hidden)
                         .listRowInsets(.init(top: 16, leading: 14, bottom: 16, trailing: 14))
                 } else {
-                    ForEach(stacks) { stack in
+                    ForEach(stacks.indices, id: \.self) { index in
+                        let stack = stacks[index]
                         StackCard(
                             stack: stack,
                             isExpanded: Binding(
@@ -94,18 +95,16 @@ struct HomeView: View {
                         )
                         .listRowInsets(.init(top: 10, leading: 14, bottom: 10, trailing: 14))
                         .listRowSeparator(.hidden)
+
+                        if index == 2 {
+                            NativeAdCardView()
+                                .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
+                                .listRowSeparator(.hidden)
+                        }
                     }
                 }
             }
             .listStyle(.plain)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Divider()
-                    HomeBannerAdView()
-                        .padding(.top, 8)
-                }
-                .background(.thinMaterial)
-            }
             .navigationTitle("SignalDeck")
             .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .automatic))
 
