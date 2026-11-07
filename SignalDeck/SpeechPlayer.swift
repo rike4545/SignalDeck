@@ -8,6 +8,10 @@
 import AVFoundation
 import SwiftUI
 
+enum SignalDeckPalette {
+    static let accent = Color(red: 1.0, green: 0.38, blue: 0.20)
+}
+
 @MainActor
 final class SpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published private(set) var isSpeaking = false
@@ -21,9 +25,7 @@ final class SpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     override init() {
         super.init()
         synthesizer.delegate = self
-        voiceIdentifier = AVSpeechSynthesisVoice.currentLanguageCodeVoiceIdentifier
-            ?? AVSpeechSynthesisVoice(language: Locale.current.language.languageCode?.identifier ?? "en-US")?.identifier
-            ?? ""
+        voiceIdentifier = AVSpeechSynthesisVoice(language: Locale.current.identifier)?.identifier ?? ""
     }
 
     var voices: [AVSpeechSynthesisVoice] {
@@ -125,7 +127,7 @@ struct SpeechPlayerPanel: View {
         if let range = player.currentWordRange,
            let stringRange = Range(range, in: text),
            let attributedRange = Range(stringRange, in: result) {
-            result[attributedRange].backgroundColor = Color.orange.opacity(0.28)
+            result[attributedRange].backgroundColor = SignalDeckPalette.accent.opacity(0.28)
             result[attributedRange].foregroundColor = Color.primary
         }
         return result
@@ -163,7 +165,7 @@ struct SpeechPlayerPanel: View {
                         .foregroundStyle(.secondary)
                 }
                 Slider(value: $player.rate, in: 0.25...0.65)
-                    .tint(.orange)
+                    .tint(SignalDeckPalette.accent)
 
                 HStack {
                     Label("Voice", systemImage: "waveform")
