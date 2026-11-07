@@ -15,6 +15,7 @@ import GoogleMobileAds
 @MainActor
 final class AdMobConsentManager: ObservableObject {
     @Published private(set) var canRequestAds = false
+    @Published private(set) var isMobileAdsInitialized = false
     @Published private(set) var privacyOptionsRequired = false
 
     private var didRequestConsentUpdate = false
@@ -66,14 +67,19 @@ final class AdMobConsentManager: ObservableObject {
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
 
         guard canRequestAds, !didStartMobileAds else { return }
-        AdMobManager.start()
         didStartMobileAds = true
+        AdMobManager.start { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.isMobileAdsInitialized = true
+            }
+        }
     }
 }
 #else
 @MainActor
 final class AdMobConsentManager: ObservableObject {
     @Published private(set) var canRequestAds = false
+    @Published private(set) var isMobileAdsInitialized = false
     @Published private(set) var privacyOptionsRequired = false
     func requestConsentAndStart() {}
     func presentPrivacyOptions() {}
