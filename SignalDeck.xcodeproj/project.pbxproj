@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */; };
+		A1B2C3D4E5F6789012345671 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6789012345672 /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */,
+				A1B2C3D4E5F6789012345671 /* GoogleUserMessagingPlatform in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +133,7 @@
 			name = SignalDeck;
 			packageProductDependencies = (
 				F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */,
+				A1B2C3D4E5F6789012345672 /* GoogleUserMessagingPlatform */,
 			);
 			productName = SignalDeck;
 			productReference = 935CFE202EE5C75500549FAD /* SignalDeck.app */;
@@ -671,6 +674,14 @@
 				minimumVersion = 12.13.0;
 			};
 		};
+		A1B2C3D4E5F6789012345673 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -678,6 +689,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		A1B2C3D4E5F6789012345672 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F6789012345673 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
