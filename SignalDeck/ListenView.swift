@@ -118,7 +118,8 @@ struct ListenView: View {
                 switch ext {
                 case "rtf", "rtfd": type = .rtf
                 case "html", "htm": type = .html
-                case "docx": type = .officeOpenXML
+                // Foundation's iOS NSAttributedString importer does not support DOCX.
+                // Keep unsupported formats explicit instead of using the macOS-only API.
                 default: throw ImportFailure.unsupported(ext)
                 }
                 let attributed = try NSAttributedString(
@@ -151,7 +152,7 @@ struct ListenView: View {
             switch self {
             case .unreadable: return "SignalDeck couldn’t extract readable text from this PDF."
             case .empty: return "This file doesn’t contain extractable text."
-            case .unsupported(let ext): return "The .\(ext) format isn’t supported yet. Try PDF, TXT, Markdown, RTF, HTML, or DOCX."
+            case .unsupported(let ext): return "The .\(ext) format isn’t supported yet. Try PDF, TXT, Markdown, RTF, or HTML."
             }
         }
     }
