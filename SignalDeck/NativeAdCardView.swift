@@ -43,10 +43,13 @@ struct NativeAdCardView: View {
             }
         }
         .onAppear {
-            viewModel.loadAdIfAllowed(consentManager.canRequestAds)
+            viewModel.loadAdIfAllowed(consentManager.canRequestAds && consentManager.isMobileAdsInitialized)
         }
         .onChange(of: consentManager.canRequestAds) { _, allowed in
-            viewModel.loadAdIfAllowed(allowed)
+            viewModel.loadAdIfAllowed(allowed && consentManager.isMobileAdsInitialized)
+        }
+        .onChange(of: consentManager.isMobileAdsInitialized) { _, initialized in
+            viewModel.loadAdIfAllowed(consentManager.canRequestAds && initialized)
         }
     }
 }
@@ -95,18 +98,22 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
     }
 
     func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
-        NSLog("SignalDeck native ad failed to load: \(error.localizedDescription)")
-        didRequestAd = false
+        let message = error.localizedDescription
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            NSLog("SignalDeck native ad failed to load: \(message)")
+            self.didRequestAd = false
 
-        guard consentAllowsAds, retryCount < maximumRetries else { return }
-        retryCount += 1
-        let delay = UInt64(2 << (retryCount - 1))
+            guard self.consentAllowsAds, self.retryCount < self.maximumRetries else { return }
+            self.retryCount += 1
+            let delay = UInt64(2 << (self.retryCount - 1))
 
-        retryTask?.cancel()
-        retryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: delay * 1_000_000_000)
-            guard !Task.isCancelled, let self, self.consentAllowsAds, self.nativeAd == nil else { return }
-            self.loadAdIfAllowed(self.consentAllowsAds)
+            self.retryTask?.cancel()
+            self.retryTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: delay * 1_000_000_000)
+                guard !Task.isCancelled, let self, self.consentAllowsAds, self.nativeAd == nil else { return }
+                self.loadAdIfAllowed(self.consentAllowsAds)
+            }
         }
     }
 
