@@ -172,7 +172,7 @@ private final class SignalDeckNativeAdView: NativeAdView {
             attributionLabel.heightAnchor.constraint(equalToConstant: 20)
         ])
 
-        advertiserLabel.font = .preferredFont(forTextStyle: .caption)
+        advertiserLabel.font = .preferredFont(forTextStyle: .caption1)
         advertiserLabel.textColor = .secondaryLabel
         advertiserLabel.numberOfLines = 1
         advertiserLabel.lineBreakMode = .byTruncatingTail
