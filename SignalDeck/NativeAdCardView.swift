@@ -69,6 +69,8 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
         guard allowed else {
             retryTask?.cancel()
             retryTask = nil
+            didRequestAd = false
+            retryCount = 0
             nativeAd = nil
             return
         }
