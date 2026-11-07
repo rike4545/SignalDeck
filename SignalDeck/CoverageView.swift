@@ -127,6 +127,14 @@ struct CoverageView: View {
                         description: Text("Add RSS/Atom feeds (or HTML list pages).")
                     )
                 }
+
+                Section {
+                    NativeAdCardView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
             .navigationTitle("Sources")
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
