@@ -78,8 +78,12 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
         didRequestAd = true
         retryTask?.cancel()
 
+        // Debug builds stay ad-free unless a developer explicitly opts into
+        // Google's test creative using the scheme launch argument.
+        guard let adUnitID = AdMobManager.nativeAdUnitID else { return }
+
         let loader = AdLoader(
-            adUnitID: AdMobManager.nativeAdUnitID,
+            adUnitID: adUnitID,
             rootViewController: nil,
             adTypes: [.native],
             options: nil
