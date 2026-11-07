@@ -56,12 +56,20 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
 
     private var adLoader: AdLoader?
     private var didRequestAd = false
+    private var consentAllowsAds = false
     private var retryTask: Task<Void, Never>?
     private var retryCount = 0
     private let maximumRetries = 3
 
     func loadAdIfAllowed(_ allowed: Bool) {
-        guard allowed, !didRequestAd, nativeAd == nil else { return }
+        consentAllowsAds = allowed
+        guard allowed else {
+            retryTask?.cancel()
+            retryTask = nil
+            nativeAd = nil
+            return
+        }
+        guard !didRequestAd, nativeAd == nil else { return }
         didRequestAd = true
         retryTask?.cancel()
 
@@ -78,7 +86,7 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
 
     func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            guard let self, self.consentAllowsAds else { return }
             self.retryTask?.cancel()
             self.retryTask = nil
             self.retryCount = 0
@@ -90,15 +98,15 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
         NSLog("SignalDeck native ad failed to load: \(error.localizedDescription)")
         didRequestAd = false
 
-        guard retryCount < maximumRetries else { return }
+        guard consentAllowsAds, retryCount < maximumRetries else { return }
         retryCount += 1
         let delay = UInt64(2 << (retryCount - 1))
 
         retryTask?.cancel()
         retryTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: delay * 1_000_000_000)
-            guard !Task.isCancelled, let self, self.nativeAd == nil else { return }
-            self.loadAdIfAllowed(true)
+            guard !Task.isCancelled, let self, self.consentAllowsAds, self.nativeAd == nil else { return }
+            self.loadAdIfAllowed(self.consentAllowsAds)
         }
     }
 
