@@ -2,7 +2,7 @@
 //  AdMobManager.swift
 //  SignalDeck
 //
-//  Google Mobile Ads configuration and startup.
+//  Google Mobile Ads configuration. Debug builds use Google's test inventory.
 //
 
 import Foundation
@@ -14,16 +14,14 @@ import UIKit
 @MainActor
 enum AdMobManager {
     static let appID = "ca-app-pub-9917450718827221~9192745419"
-    static let productionBannerUnitID = "ca-app-pub-9917450718827221/9356396946"
+    static let productionNativeUnitID = "ca-app-pub-9917450718827221/7405500577"
+    static let testNativeUnitID = "ca-app-pub-3940256099942544/3986624511"
 
-    // Google-provided banner test ad unit for development and QA.
-    static let testBannerUnitID = "ca-app-pub-3940256099942544/2435281174"
-
-    static var bannerUnitID: String {
+    static var nativeAdUnitID: String {
 #if DEBUG
-        testBannerUnitID
+        testNativeUnitID
 #else
-        productionBannerUnitID
+        productionNativeUnitID
 #endif
     }
 
@@ -43,7 +41,7 @@ enum AdMobManager {
 @MainActor
 enum AdMobManager {
     static let appID = "ca-app-pub-9917450718827221~9192745419"
-    static var bannerUnitID: String { "" }
+    static var nativeAdUnitID: String { "" }
     static func start() {}
     static func presentAdInspector() {}
 }
