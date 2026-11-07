@@ -19,6 +19,9 @@ struct RootView: View {
             NavigationStack { HomeView() }
                 .tabItem { Label("Home", systemImage: "house") }
 
+            NavigationStack { ListenView() }
+                .tabItem { Label("Listen", systemImage: "waveform") }
+
             NavigationStack { SourcesView() }
                 .tabItem { Label("Sources", systemImage: "dot.radiowaves.left.and.right") }
 
@@ -26,6 +29,6 @@ struct RootView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .modifier(ToastHostModifier(toast: $store.toast))
-        .tint(.orange)
+        .tint(SignalDeckPalette.accent)
     }
 }
