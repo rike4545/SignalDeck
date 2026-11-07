@@ -68,6 +68,14 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("Listen") {
+                Label("On-device text-to-speech", systemImage: "waveform")
+                    .foregroundStyle(SignalDeckPalette.accent)
+                Text("Listen to articles from the reader or import PDF, TXT, Markdown, RTF, HTML, and DOCX documents. Choose an available system voice, adjust playback speed, and follow word highlighting.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Refresh tuning") {
                 Stepper("Dedupe window: \(dedupeDays) day(s)", value: $dedupeDays, in: 1...30)
                 Stepper("Retention: \(retentionDays) day(s)", value: $retentionDays, in: 3...365)
