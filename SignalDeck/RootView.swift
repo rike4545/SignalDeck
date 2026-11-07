@@ -16,7 +16,7 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            NavigationStack { HomeView() }
+            HomeView()
                 .tabItem { Label("Home", systemImage: "house") }
 
             NavigationStack { ListenView() }
