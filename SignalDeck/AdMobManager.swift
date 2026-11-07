@@ -25,9 +25,9 @@ enum AdMobManager {
 #endif
     }
 
-    static func start(completion: @escaping () -> Void) {
+    static func start(completion: @escaping @MainActor @Sendable () -> Void) {
         MobileAds.shared.start { _ in
-            completion()
+            Task { @MainActor in completion() }
         }
     }
 
