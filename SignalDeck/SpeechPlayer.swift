@@ -7,6 +7,7 @@
 
 import AVFoundation
 import SwiftUI
+import Combine
 
 enum SignalDeckPalette {
     static let accent = Color(red: 1.0, green: 0.38, blue: 0.20)
