@@ -52,6 +52,8 @@ struct ListenView: View {
                 }
                 .buttonStyle(.bordered)
             }
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
             .padding(16)
         }
         .background(Color(uiColor: .systemGroupedBackground))
