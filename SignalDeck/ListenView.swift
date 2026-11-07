@@ -51,6 +51,10 @@ struct ListenView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
+
+                // One clearly attributed native placement after the primary reading controls.
+                NativeAdCardView()
+                    .frame(maxWidth: .infinity)
             }
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)
