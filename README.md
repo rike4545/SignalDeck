@@ -12,6 +12,12 @@
 - **Stay current** — background refresh, notifications, and saved story states.
 - **Native advertising** — clearly attributed AdMob native ads in the Home story feed, with Google test inventory in Debug builds.
 
+## iOS 27 and iPhone Duo
+
+SignalDeck is designed to resize across iPhone Duo's outer and inner displays and its folded, unfolded, and rotated poses. The app uses SwiftUI's standard `TabView`, `NavigationSplitView`, `NavigationStack`, system toolbars, and safe-area-aware scrolling so navigation adapts to the system's vertical control placement. Home uses a balanced split view: the feed stays in the primary column and story navigation opens in the detail column on wider layouts, collapsing naturally on compact layouts. Listen content is width-constrained for comfortable reading on the larger inner display.
+
+The project retains iPhone landscape support and the SwiftUI `WindowGroup` scene lifecycle. Avoid `UIScreen.main`, fixed screen-size assumptions, and orientation/idiom checks for layout decisions. Build with Xcode 27.1 or later (iOS 27.1 SDK) to receive the full iPhone Duo layout behavior. Keep the iOS deployment target independent from the SDK version; verify compact, expanded, landscape, and partially folded poses in Device Hub.
+
 ## AdMob
 
 SignalDeck uses the Google Mobile Ads SDK through Swift Package Manager and the User Messaging Platform (UMP) SDK for consent management. A native advanced ad is placed inline after the third story card on Home and is clearly labeled as an advertisement. Debug builds use Google's official native test ad unit; Release builds use the SignalDeck native ad unit configured in `AdMobManager.swift`.
