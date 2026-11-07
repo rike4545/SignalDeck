@@ -20,7 +20,7 @@ The project retains iPhone landscape support and the SwiftUI `WindowGroup` scene
 
 ## AdMob
 
-SignalDeck uses the Google Mobile Ads SDK through Swift Package Manager and the User Messaging Platform (UMP) SDK for consent management. A native advanced ad is placed inline after the third story card on Home and is clearly labeled as an advertisement. Debug builds use Google's official native test ad unit; Release builds use the SignalDeck native ad unit configured in `AdMobManager.swift`.
+SignalDeck uses the Google Mobile Ads SDK through Swift Package Manager and the User Messaging Platform (UMP) SDK for consent management. A native advanced ad is placed inline after the third story card on Home and is clearly labeled as an advertisement. Debug builds do not request ads by default. Developers can explicitly opt into Google's official native test ad unit by adding `-SignalDeckUseTestAds` to the Xcode scheme's Run arguments. Release builds always use the SignalDeck production native ad unit; the Google test unit is not selected in Release code.
 
 Consent information is refreshed at every launch. Ad requests are gated by UMP's `canRequestAds` status, required consent forms are presented when needed, and Settings exposes the privacy-options form when UMP requires it. Configure the applicable privacy messages in AdMob under Privacy & messaging before release. Never use production ad inventory for development or click your own ads. Review Google's [AdMob policies](https://support.google.com/admob/answer/6128543) and [native ad implementation guidance](https://developers.google.com/admob/ios/native/advanced) before publishing.
 
