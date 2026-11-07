@@ -35,6 +35,7 @@ struct ReaderView: View {
     @State private var domainRule: DomainRuleStore.Rule = .init()
 
     @State private var loadState: WebReader.LoadState = .idle
+    @State private var showArticleListen = false
 
     var body: some View {
         let normalized = (URLTools.normalize(headline.url) ?? headline.url).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -81,6 +82,15 @@ struct ReaderView: View {
         .navigationTitle(headline.sourceName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showArticleListen = true
+                } label: {
+                    Image(systemName: "waveform")
+                }
+                .accessibilityLabel("Listen to article")
+            }
+
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Section("JavaScript") {
@@ -171,6 +181,11 @@ struct ReaderView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+            }
+        }
+        .sheet(isPresented: $showArticleListen) {
+            NavigationStack {
+                ArticleListenView(headline: headline)
             }
         }
         .onAppear {
