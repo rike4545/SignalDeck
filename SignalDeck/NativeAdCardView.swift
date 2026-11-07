@@ -56,10 +56,14 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
 
     private var adLoader: AdLoader?
     private var didRequestAd = false
+    private var retryTask: Task<Void, Never>?
+    private var retryCount = 0
+    private let maximumRetries = 3
 
     func loadAdIfAllowed(_ allowed: Bool) {
-        guard allowed, !didRequestAd else { return }
+        guard allowed, !didRequestAd, nativeAd == nil else { return }
         didRequestAd = true
+        retryTask?.cancel()
 
         let loader = AdLoader(
             adUnitID: AdMobManager.nativeAdUnitID,
@@ -74,12 +78,32 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
 
     func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
         DispatchQueue.main.async { [weak self] in
-            self?.nativeAd = nativeAd
+            guard let self else { return }
+            self.retryTask?.cancel()
+            self.retryTask = nil
+            self.retryCount = 0
+            self.nativeAd = nativeAd
         }
     }
 
     func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
         NSLog("SignalDeck native ad failed to load: \(error.localizedDescription)")
+        didRequestAd = false
+
+        guard retryCount < maximumRetries else { return }
+        retryCount += 1
+        let delay = UInt64(2 << (retryCount - 1))
+
+        retryTask?.cancel()
+        retryTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: delay * 1_000_000_000)
+            guard !Task.isCancelled, let self, self.nativeAd == nil else { return }
+            self.loadAdIfAllowed(true)
+        }
+    }
+
+    deinit {
+        retryTask?.cancel()
     }
 }
 
