@@ -248,7 +248,20 @@ struct ArticleListenView: View {
         for (entity, replacement) in entities {
             value = value.replacingOccurrences(of: entity, with: replacement, options: .caseInsensitive)
         }
-        value = value.replacingOccurrences(of: "&#(\\d+);", with: "", options: .regularExpression)
+        if let regex = try? NSRegularExpression(pattern: "&#(x[0-9a-f]+|[0-9]+);", options: .caseInsensitive) {
+            let mutable = NSMutableString(string: value)
+            let matches = regex.matches(in: value, range: NSRange(value.startIndex..., in: value))
+            for match in matches.reversed() {
+                let token = mutable.substring(with: match.range(at: 1))
+                let number = token.lowercased().hasPrefix("x")
+                    ? UInt32(String(token.dropFirst()), radix: 16)
+                    : UInt32(token)
+                if let number, let scalar = UnicodeScalar(number) {
+                    mutable.replaceCharacters(in: match.range, with: String(scalar))
+                }
+            }
+            value = mutable as String
+        }
         return value
             .components(separatedBy: .newlines)
             .map { $0.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
