@@ -17,9 +17,14 @@ enum AdMobManager {
     static let productionNativeUnitID = "ca-app-pub-9917450718827221/7405500577"
     static let testNativeUnitID = "ca-app-pub-3940256099942544/3986624511"
 
-    static var nativeAdUnitID: String {
+    /// Debug builds do not request ads by default. To deliberately test the native
+    /// format, add -SignalDeckUseTestAds to the Xcode scheme's Run arguments.
+    /// Release builds can only ever use the production ad unit.
+    static var nativeAdUnitID: String? {
 #if DEBUG
-        testNativeUnitID
+        ProcessInfo.processInfo.arguments.contains("-SignalDeckUseTestAds")
+            ? testNativeUnitID
+            : nil
 #else
         productionNativeUnitID
 #endif
@@ -47,7 +52,7 @@ enum AdMobManager {
 @MainActor
 enum AdMobManager {
     static let appID = "ca-app-pub-9917450718827221~9192745419"
-    static var nativeAdUnitID: String { "" }
+    static var nativeAdUnitID: String? { nil }
     static func start() {}
     static func presentAdInspector() {}
 }
