@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 #if canImport(UserMessagingPlatform) && canImport(GoogleMobileAds)
 import UserMessagingPlatform
