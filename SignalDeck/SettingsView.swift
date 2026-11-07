@@ -19,6 +19,7 @@ struct SettingsView: View {
     @EnvironmentObject private var adConsentManager: AdMobConsentManager
 
     @AppStorage("sd_default_javascript") private var defaultJavaScript: Bool = false
+    @AppStorage("sd_theme") private var themeRaw: String = SignalDeckTheme.signalOrange.rawValue
 
     @AppStorage("sd_dedupe_days") private var dedupeDays: Int = 7
     @AppStorage("sd_retention_days") private var retentionDays: Int = 30
@@ -30,6 +31,23 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Appearance") {
+                Picker("Color theme", selection: $themeRaw) {
+                    ForEach(SignalDeckTheme.allCases) { theme in
+                        HStack(spacing: 10) {
+                            Circle()
+                                .fill(theme.accent)
+                                .frame(width: 12, height: 12)
+                            Text(theme.title)
+                        }
+                        .tag(theme.rawValue)
+                    }
+                }
+                Text((SignalDeckTheme(rawValue: themeRaw) ?? .signalOrange).subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Home") {
                 Picker("Default scope", selection: $homeScopeRaw) {
                     ForEach(RegionScope.allCases) { scope in
