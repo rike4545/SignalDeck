@@ -102,9 +102,6 @@ private final class NativeAdViewModel: NSObject, ObservableObject, NativeAdLoade
         }
     }
 
-    deinit {
-        retryTask?.cancel()
-    }
 }
 
 private struct NativeAdRepresentable: UIViewRepresentable {
