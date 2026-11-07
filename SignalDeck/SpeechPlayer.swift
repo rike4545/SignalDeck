@@ -9,9 +9,67 @@ import AVFoundation
 import SwiftUI
 import Combine
 
+enum SignalDeckTheme: String, CaseIterable, Identifiable {
+    case signalOrange
+    case midnight
+    case ocean
+    case emerald
+    case violet
+    case rose
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .signalOrange: "Signal Orange"
+        case .midnight: "Midnight"
+        case .ocean: "Ocean"
+        case .emerald: "Emerald"
+        case .violet: "Violet"
+        case .rose: "Rose"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .signalOrange: "The original SignalDeck look"
+        case .midnight: "Quiet graphite with an electric blue accent"
+        case .ocean: "Cool blue with a crisp editorial feel"
+        case .emerald: "Calm green for focused reading"
+        case .violet: "A rich, modern purple"
+        case .rose: "Warm coral with a softer edge"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .signalOrange: Color(red: 1.0, green: 0.38, blue: 0.20)
+        case .midnight: Color(red: 0.38, green: 0.66, blue: 1.0)
+        case .ocean: Color(red: 0.12, green: 0.56, blue: 0.96)
+        case .emerald: Color(red: 0.12, green: 0.68, blue: 0.48)
+        case .violet: Color(red: 0.60, green: 0.43, blue: 0.96)
+        case .rose: Color(red: 0.94, green: 0.35, blue: 0.48)
+        }
+    }
+
+    var deep: Color {
+        switch self {
+        case .signalOrange, .rose: Color(red: 0.16, green: 0.075, blue: 0.09)
+        case .midnight: Color(red: 0.035, green: 0.055, blue: 0.10)
+        case .ocean: Color(red: 0.035, green: 0.09, blue: 0.16)
+        case .emerald: Color(red: 0.035, green: 0.11, blue: 0.085)
+        case .violet: Color(red: 0.085, green: 0.055, blue: 0.15)
+        }
+    }
+}
+
 enum SignalDeckPalette {
-    static let accent = Color(red: 1.0, green: 0.38, blue: 0.20)
-    static let midnight = Color(red: 0.055, green: 0.075, blue: 0.12)
+    static var selectedTheme: SignalDeckTheme {
+        SignalDeckTheme(rawValue: UserDefaults.standard.string(forKey: "sd_theme") ?? "") ?? .signalOrange
+    }
+
+    static var accent: Color { selectedTheme.accent }
+    static var midnight: Color { selectedTheme.deep }
 }
 
 struct SignalDeckBrandMark: View {
