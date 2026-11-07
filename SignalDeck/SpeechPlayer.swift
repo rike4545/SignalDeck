@@ -10,6 +10,35 @@ import SwiftUI
 
 enum SignalDeckPalette {
     static let accent = Color(red: 1.0, green: 0.38, blue: 0.20)
+    static let midnight = Color(red: 0.055, green: 0.075, blue: 0.12)
+}
+
+struct SignalDeckBrandMark: View {
+    var size: CGFloat = 54
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
+                .fill(LinearGradient(
+                    colors: [SignalDeckPalette.midnight, Color(red: 0.12, green: 0.17, blue: 0.25)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ))
+            Circle()
+                .stroke(SignalDeckPalette.accent.opacity(0.35), lineWidth: size * 0.045)
+                .frame(width: size * 0.76, height: size * 0.76)
+            Circle()
+                .trim(from: 0.08, to: 0.92)
+                .stroke(SignalDeckPalette.accent, style: StrokeStyle(lineWidth: size * 0.055, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .frame(width: size * 0.76, height: size * 0.76)
+            Image(systemName: "waveform")
+                .font(.system(size: size * 0.34, weight: .bold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("SignalDeck")
+    }
 }
 
 @MainActor
