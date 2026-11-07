@@ -16,17 +16,21 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
+            Tab("Home", systemImage: "house") {
+                HomeView()
+            }
 
-            NavigationStack { ListenView() }
-                .tabItem { Label("Listen", systemImage: "waveform") }
+            Tab("Listen", systemImage: "waveform") {
+                NavigationStack { ListenView() }
+            }
 
-            NavigationStack { SourcesView() }
-                .tabItem { Label("Sources", systemImage: "dot.radiowaves.left.and.right") }
+            Tab("Sources", systemImage: "dot.radiowaves.left.and.right") {
+                NavigationStack { SourcesView() }
+            }
 
-            NavigationStack { SettingsView() }
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+            Tab("Settings", systemImage: "gearshape") {
+                NavigationStack { SettingsView() }
+            }
         }
         .modifier(ToastHostModifier(toast: $store.toast))
         .tint(SignalDeckPalette.accent)
