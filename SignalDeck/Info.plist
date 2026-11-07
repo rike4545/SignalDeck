@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array/>
+	<array>
+		<string>com.bryan.SignalDeck.refresh</string>
+	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-9917450718827221~9192745419</string>
 	<key>SKAdNetworkItems</key>
@@ -209,10 +211,6 @@
 			<string>3qcr597p9d.skadnetwork</string>
 		</dict>
 	</array>
-	<key>com.signaldeck.refresh</key>
-	<string></string>
-	<key></key>
-	<string></string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>
@@ -226,5 +224,9 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>

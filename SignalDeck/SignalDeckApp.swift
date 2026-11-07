@@ -21,12 +21,12 @@ struct SignalDeckApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     @StateObject private var store = SignalDeckStore()
+    @StateObject private var adConsentManager = AdMobConsentManager()
     private let container: ModelContainer
 
     init() {
         self.container = Self.makeContainer()
 
-        AdMobManager.start()
         BackgroundRefresh.register()
         BackgroundRefresh.schedule(afterMinutes: 60)
     }
@@ -35,8 +35,10 @@ struct SignalDeckApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .environmentObject(adConsentManager)
                 .modelContainer(container)
                 .task {
+                    adConsentManager.requestConsentAndStart()
                     await seedPresetsIfEmpty()
                 }
                 .onChange(of: scenePhase) { _, newPhase in

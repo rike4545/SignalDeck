@@ -35,6 +35,7 @@ struct ReaderView: View {
     @State private var domainRule: DomainRuleStore.Rule = .init()
 
     @State private var loadState: WebReader.LoadState = .idle
+    @State private var showArticleListen = false
 
     var body: some View {
         let normalized = (URLTools.normalize(headline.url) ?? headline.url).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -78,9 +79,26 @@ struct ReaderView: View {
                     .padding()
             }
         }
+        // Clearly separated footer placement; the article remains scrollable above it.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            NativeAdCardView()
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 6)
+                .background(.bar)
+        }
         .navigationTitle(headline.sourceName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showArticleListen = true
+                } label: {
+                    Image(systemName: "waveform")
+                }
+                .accessibilityLabel("Listen to article")
+            }
+
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Section("JavaScript") {
@@ -169,8 +187,13 @@ struct ReaderView: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "slider.horizontal.3")
                 }
+            }
+        }
+        .sheet(isPresented: $showArticleListen) {
+            NavigationStack {
+                ArticleListenView(headline: headline)
             }
         }
         .onAppear {

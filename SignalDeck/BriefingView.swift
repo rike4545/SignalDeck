@@ -108,6 +108,14 @@ struct BriefingView: View {
                             .font(.callout)
                     }
                 }
+
+                Section {
+                    NativeAdCardView()
+                        .frame(maxWidth: .infinity)
+                        .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
             .navigationTitle("Briefing")
             .navigationBarTitleDisplayMode(.inline)

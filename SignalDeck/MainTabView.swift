@@ -12,14 +12,21 @@ import SwiftUI
 struct MainTabView: View {
     var body: some View {
         TabView {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "newspaper") }
+            Tab("Home", systemImage: "house") {
+                HomeView()
+            }
 
-            SourcesView()
-                .tabItem { Label("Sources", systemImage: "dot.radiowaves.left.and.right") }
+            Tab("Listen", systemImage: "waveform") {
+                NavigationStack { ListenView() }
+            }
 
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+            Tab("Sources", systemImage: "dot.radiowaves.left.and.right") {
+                NavigationStack { SourcesView() }
+            }
+
+            Tab("Settings", systemImage: "gearshape") {
+                NavigationStack { SettingsView() }
+            }
         }
     }
 }

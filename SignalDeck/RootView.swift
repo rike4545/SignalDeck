@@ -13,19 +13,32 @@ import SwiftUI
 @MainActor
 struct RootView: View {
     @EnvironmentObject private var store: SignalDeckStore
+    @AppStorage("sd_theme") private var themeRaw: String = SignalDeckTheme.signalOrange.rawValue
+
+    private var selectedTheme: SignalDeckTheme {
+        SignalDeckTheme(rawValue: themeRaw) ?? .signalOrange
+    }
 
     var body: some View {
         TabView {
-            NavigationStack { HomeView() }
-                .tabItem { Label("Home", systemImage: "house") }
+            Tab("Home", systemImage: "house") {
+                HomeView()
+            }
 
-            NavigationStack { SourcesView() }
-                .tabItem { Label("Sources", systemImage: "dot.radiowaves.left.and.right") }
+            Tab("Listen", systemImage: "waveform") {
+                NavigationStack { ListenView() }
+            }
 
-            NavigationStack { SettingsView() }
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+            Tab("Sources", systemImage: "dot.radiowaves.left.and.right") {
+                NavigationStack { SourcesView() }
+            }
+
+            Tab("Settings", systemImage: "gearshape") {
+                NavigationStack { SettingsView() }
+            }
         }
         .modifier(ToastHostModifier(toast: $store.toast))
-        .tint(.orange)
+        .tint(selectedTheme.accent)
+        .id(themeRaw)
     }
 }

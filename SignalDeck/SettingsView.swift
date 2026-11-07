@@ -16,8 +16,10 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @EnvironmentObject private var store: SignalDeckStore
+    @EnvironmentObject private var adConsentManager: AdMobConsentManager
 
     @AppStorage("sd_default_javascript") private var defaultJavaScript: Bool = false
+    @AppStorage("sd_theme") private var themeRaw: String = SignalDeckTheme.signalOrange.rawValue
 
     @AppStorage("sd_dedupe_days") private var dedupeDays: Int = 7
     @AppStorage("sd_retention_days") private var retentionDays: Int = 30
@@ -29,6 +31,23 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Appearance") {
+                Picker("Color theme", selection: $themeRaw) {
+                    ForEach(SignalDeckTheme.allCases) { theme in
+                        HStack(spacing: 10) {
+                            Circle()
+                                .fill(theme.accent)
+                                .frame(width: 12, height: 12)
+                            Text(theme.title)
+                        }
+                        .tag(theme.rawValue)
+                    }
+                }
+                Text((SignalDeckTheme(rawValue: themeRaw) ?? .signalOrange).subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Home") {
                 Picker("Default scope", selection: $homeScopeRaw) {
                     ForEach(RegionScope.allCases) { scope in
@@ -64,6 +83,27 @@ struct SettingsView: View {
             Section("Reader") {
                 Toggle("Default JavaScript ON", isOn: $defaultJavaScript)
                 Text("You can override JavaScript per-article in the reader menu, and optionally set a domain-wide rule.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if adConsentManager.privacyOptionsRequired {
+                Section("Privacy") {
+                    Button {
+                        adConsentManager.presentPrivacyOptions()
+                    } label: {
+                        Label("Privacy choices", systemImage: "hand.raised")
+                    }
+                    Text("Review or change the choices used to request ads.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Listen") {
+                Label("On-device text-to-speech", systemImage: "waveform")
+                    .foregroundStyle(SignalDeckPalette.accent)
+                Text("Listen to articles from the reader or import PDF, TXT, Markdown, RTF, and HTML documents. Choose an available system voice, adjust playback speed, and follow word highlighting.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
