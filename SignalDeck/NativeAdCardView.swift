@@ -121,8 +121,10 @@ private final class SignalDeckNativeAdView: NativeAdView {
                 equalTo: mediaAssetView.widthAnchor,
                 multiplier: 1 / CGFloat(ad.mediaContent.aspectRatio)
             )
-            mediaAspectRatioConstraint?.isActive = true
+        } else {
+            mediaAspectRatioConstraint = mediaAssetView.heightAnchor.constraint(equalToConstant: 166)
         }
+        mediaAspectRatioConstraint?.isActive = true
         callToActionLabel.text = ad.callToAction
         callToActionLabel.isHidden = ad.callToAction == nil
 
