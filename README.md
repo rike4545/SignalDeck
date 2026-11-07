@@ -10,6 +10,13 @@
 - **SignalDeck Listen** — turn an article or an imported document into spoken audio with Apple's on-device text-to-speech voices. Adjust voice and speed, pause/resume, and follow word-level playback highlighting.
 - **Document listening** — import PDF, TXT, Markdown, RTF, HTML, and DOCX files from Files.
 - **Stay current** — background refresh, notifications, and saved story states.
+- **Native advertising** — clearly attributed AdMob native ads in the Home story feed, with Google test inventory in Debug builds.
+
+## AdMob
+
+SignalDeck uses the Google Mobile Ads SDK through Swift Package Manager and the User Messaging Platform (UMP) SDK for consent management. A native advanced ad is placed inline after the third story card on Home and is clearly labeled as an advertisement. Debug builds use Google's official native test ad unit; Release builds use the SignalDeck native ad unit configured in `AdMobManager.swift`.
+
+Consent information is refreshed at launch, required UMP forms are presented before ad requests, and the Settings screen exposes the privacy-options form when UMP requires it. Configure the applicable privacy messages in AdMob under Privacy & messaging before release. Never use production ad inventory for development or click your own ads. Review Google's [AdMob policies](https://support.google.com/admob/answer/6128543) and [native ad implementation guidance](https://developers.google.com/admob/ios/native/advanced) before publishing.
 
 ## SignalDeck Listen
 
