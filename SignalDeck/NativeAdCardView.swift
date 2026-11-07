@@ -15,11 +15,18 @@ struct NativeAdCardView: View {
     @EnvironmentObject private var consentManager: AdMobConsentManager
     @StateObject private var viewModel = NativeAdViewModel()
 
+    private func cardHeight(for ad: NativeAd) -> CGFloat {
+        let mediaWidth = max(280, UIScreen.main.bounds.width - 56)
+        let ratio = ad.mediaContent.aspectRatio
+        let mediaHeight = ratio > 0 ? mediaWidth / CGFloat(ratio) : 166
+        return 230 + mediaHeight
+    }
+
     var body: some View {
         Group {
             if let nativeAd = viewModel.nativeAd {
                 NativeAdRepresentable(nativeAd: nativeAd)
-                    .frame(height: 405)
+                    .frame(height: cardHeight(for: nativeAd))
                     .frame(maxWidth: .infinity)
             }
         }
@@ -85,6 +92,7 @@ private final class SignalDeckNativeAdView: NativeAdView {
     private let bodyLabel = UILabel()
     private let callToActionLabel = UILabel()
     private let contentStack = UIStackView()
+    private var mediaAspectRatioConstraint: NSLayoutConstraint?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -107,6 +115,14 @@ private final class SignalDeckNativeAdView: NativeAdView {
         iconImageView.isHidden = ad.icon?.image == nil
 
         mediaAssetView.mediaContent = ad.mediaContent
+        mediaAspectRatioConstraint?.isActive = false
+        if ad.mediaContent.aspectRatio > 0 {
+            mediaAspectRatioConstraint = mediaAssetView.heightAnchor.constraint(
+                equalTo: mediaAssetView.widthAnchor,
+                multiplier: 1 / CGFloat(ad.mediaContent.aspectRatio)
+            )
+            mediaAspectRatioConstraint?.isActive = true
+        }
         callToActionLabel.text = ad.callToAction
         callToActionLabel.isHidden = ad.callToAction == nil
 
@@ -129,7 +145,7 @@ private final class SignalDeckNativeAdView: NativeAdView {
         layer.borderColor = UIColor.separator.withAlphaComponent(0.35).cgColor
         clipsToBounds = true
 
-        attributionLabel.text = "AD"
+        attributionLabel.text = "Ad"
         attributionLabel.font = .systemFont(ofSize: 10, weight: .heavy)
         attributionLabel.textColor = .white
         attributionLabel.backgroundColor = UIColor(red: 1, green: 0.38, blue: 0.20, alpha: 1)
@@ -162,7 +178,6 @@ private final class SignalDeckNativeAdView: NativeAdView {
         mediaAssetView.contentMode = .scaleAspectFill
         mediaAssetView.clipsToBounds = true
         mediaAssetView.layer.cornerRadius = 12
-        mediaAssetView.heightAnchor.constraint(equalToConstant: 166).isActive = true
 
         bodyLabel.font = .preferredFont(forTextStyle: .subheadline)
         bodyLabel.textColor = .secondaryLabel
