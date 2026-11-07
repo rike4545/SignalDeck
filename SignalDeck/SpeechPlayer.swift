@@ -54,7 +54,8 @@ final class SpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
     override init() {
         super.init()
         synthesizer.delegate = self
-        voiceIdentifier = AVSpeechSynthesisVoice(language: Locale.current.identifier)?.identifier ?? ""
+        let preferredLanguage = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        voiceIdentifier = AVSpeechSynthesisVoice(language: preferredLanguage)?.identifier ?? ""
     }
 
     var voices: [AVSpeechSynthesisVoice] {
@@ -82,7 +83,7 @@ final class SpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegat
         let utterance = AVSpeechUtterance(string: cleaned)
         utterance.rate = min(max(rate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
         utterance.voice = voices.first(where: { $0.identifier == voiceIdentifier })
-            ?? AVSpeechSynthesisVoice(language: Locale.current.identifier)
+            ?? AVSpeechSynthesisVoice(language: Locale.current.identifier.replacingOccurrences(of: "_", with: "-"))
         utterance.prefersAssistiveTechnologySettings = true
         synthesizer.speak(utterance)
         isPaused = false
