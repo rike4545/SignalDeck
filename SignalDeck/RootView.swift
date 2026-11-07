@@ -13,6 +13,11 @@ import SwiftUI
 @MainActor
 struct RootView: View {
     @EnvironmentObject private var store: SignalDeckStore
+    @AppStorage("sd_theme") private var themeRaw: String = SignalDeckTheme.signalOrange.rawValue
+
+    private var selectedTheme: SignalDeckTheme {
+        SignalDeckTheme(rawValue: themeRaw) ?? .signalOrange
+    }
 
     var body: some View {
         TabView {
@@ -33,6 +38,7 @@ struct RootView: View {
             }
         }
         .modifier(ToastHostModifier(toast: $store.toast))
-        .tint(SignalDeckPalette.accent)
+        .tint(selectedTheme.accent)
+        .id(themeRaw)
     }
 }
