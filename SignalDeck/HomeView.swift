@@ -596,7 +596,7 @@ struct HomeView: View {
         .padding(14)
         .background(
             LinearGradient(
-                colors: [Color.orange.opacity(0.12), Color.orange.opacity(0.04)],
+                colors: [SignalDeckPalette.accent.opacity(0.16), SignalDeckPalette.accent.opacity(0.045)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -817,7 +817,7 @@ private struct FilterChip: View {
             .foregroundStyle(isOn ? .primary : .secondary)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isOn ? Color.orange.opacity(0.18) : Color.secondary.opacity(0.08))
+                    .fill(isOn ? SignalDeckPalette.accent.opacity(0.20) : Color.secondary.opacity(0.08))
             )
         }
         .buttonStyle(.plain)
