@@ -205,7 +205,12 @@ struct ArticleListenView: View {
         isLoading = true
         defer { isLoading = false }
 
-        guard let url = URL(string: headline.url) else {
+        let normalized = URLTools.normalize(headline.url) ?? headline.url
+        var components = URLComponents(string: normalized)
+        if components?.scheme?.lowercased() == "http" {
+            components?.scheme = "https"
+        }
+        guard let url = URL(string: components?.string ?? normalized) else {
             articleText = headline.summary ?? ""
             loadError = "The article URL is invalid."
             return
