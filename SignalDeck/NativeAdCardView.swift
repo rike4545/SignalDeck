@@ -14,13 +14,31 @@ import UIKit
 struct NativeAdCardView: View {
     @EnvironmentObject private var consentManager: AdMobConsentManager
     @StateObject private var viewModel = NativeAdViewModel()
+    @State private var availableWidth: CGFloat = 320
+
+    private func cardHeight(for ad: NativeAd, width: CGFloat) -> CGFloat {
+        let ratio = ad.mediaContent.aspectRatio
+        let mediaHeight = ratio > 0
+            ? min(280, max(140, width / CGFloat(ratio)))
+            : 166
+        return 230 + mediaHeight
+    }
 
     var body: some View {
         Group {
             if let nativeAd = viewModel.nativeAd {
                 NativeAdRepresentable(nativeAd: nativeAd)
-                    .frame(height: 420)
+                    .frame(height: cardHeight(for: nativeAd, width: availableWidth))
                     .frame(maxWidth: .infinity)
+                    .background {
+                        GeometryReader { geometry in
+                            Color.clear
+                                .onAppear { availableWidth = geometry.size.width }
+                                .onChange(of: geometry.size.width) { _, newWidth in
+                                    availableWidth = newWidth
+                                }
+                        }
+                    }
             }
         }
         .onAppear {
