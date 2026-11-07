@@ -29,6 +29,8 @@ enum AdMobManager {
         MobileAds.shared.start(completionHandler: nil)
     }
 
+#if DEBUG
+    /// Development-only diagnostics. This API is not compiled into Release builds.
     static func presentAdInspector() {
         MobileAds.shared.presentAdInspector(from: nil) { error in
             if let error {
@@ -36,6 +38,7 @@ enum AdMobManager {
             }
         }
     }
+#endif
 }
 #else
 @MainActor
