@@ -15,18 +15,11 @@ struct NativeAdCardView: View {
     @EnvironmentObject private var consentManager: AdMobConsentManager
     @StateObject private var viewModel = NativeAdViewModel()
 
-    private func cardHeight(for ad: NativeAd) -> CGFloat {
-        let mediaWidth = max(280, UIScreen.main.bounds.width - 56)
-        let ratio = ad.mediaContent.aspectRatio
-        let mediaHeight = ratio > 0 ? mediaWidth / CGFloat(ratio) : 166
-        return 230 + mediaHeight
-    }
-
     var body: some View {
         Group {
             if let nativeAd = viewModel.nativeAd {
                 NativeAdRepresentable(nativeAd: nativeAd)
-                    .frame(height: cardHeight(for: nativeAd))
+                    .frame(height: 420)
                     .frame(maxWidth: .infinity)
             }
         }
