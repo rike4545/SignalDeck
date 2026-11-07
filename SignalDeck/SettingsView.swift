@@ -16,6 +16,7 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @EnvironmentObject private var store: SignalDeckStore
+    @EnvironmentObject private var adConsentManager: AdMobConsentManager
 
     @AppStorage("sd_default_javascript") private var defaultJavaScript: Bool = false
 
@@ -66,6 +67,19 @@ struct SettingsView: View {
                 Text("You can override JavaScript per-article in the reader menu, and optionally set a domain-wide rule.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            if adConsentManager.privacyOptionsRequired {
+                Section("Privacy") {
+                    Button {
+                        adConsentManager.presentPrivacyOptions()
+                    } label: {
+                        Label("Privacy choices", systemImage: "hand.raised")
+                    }
+                    Text("Review or change the choices used to request ads.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Section("Listen") {
