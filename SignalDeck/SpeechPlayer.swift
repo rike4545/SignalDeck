@@ -288,7 +288,7 @@ struct SpeechPlayerPanel: View {
                     .padding(.vertical, 13)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.orange)
+                .tint(SignalDeckPalette.accent)
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button {
