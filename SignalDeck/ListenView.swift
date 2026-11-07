@@ -75,20 +75,13 @@ struct ListenView: View {
 
     private var brandHeader: some View {
         HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .fill(Color.orange.gradient)
-                    .frame(width: 54, height: 54)
-                Image(systemName: "waveform")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(.white)
-            }
+            SignalDeckBrandMark(size: 54)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("SIGNALDECK / LISTEN")
                     .font(.caption2.weight(.heavy))
                     .tracking(1.5)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(SignalDeckPalette.accent)
                 Text("Your reading. In motion.")
                     .font(.headline.weight(.bold))
                 Text("Articles and documents, spoken aloud.")
@@ -174,11 +167,7 @@ struct ArticleListenView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
-                    Image(systemName: "waveform")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.orange)
-                        .frame(width: 48, height: 48)
-                        .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 15))
+                    SignalDeckBrandMark(size: 48)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("SIGNALDECK / LISTEN")
                             .font(.caption2.weight(.heavy))
