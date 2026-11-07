@@ -101,6 +101,14 @@ struct HomeView: View {
                                 .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
                                 .listRowSeparator(.hidden)
                         }
+
+                        // A second, lower-frequency placement only when the feed is filtered
+                        // as search results or saved stories. Avoid adding density to the default feed.
+                        if index == 7 && (!debouncedSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.savedOnly) {
+                            NativeAdCardView()
+                                .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
+                                .listRowSeparator(.hidden)
+                        }
                     }
                 }
             }
