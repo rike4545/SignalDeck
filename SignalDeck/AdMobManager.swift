@@ -25,8 +25,10 @@ enum AdMobManager {
 #endif
     }
 
-    static func start() {
-        MobileAds.shared.start(completionHandler: nil)
+    static func start(completion: @escaping () -> Void) {
+        MobileAds.shared.start { _ in
+            completion()
+        }
     }
 
 #if DEBUG
