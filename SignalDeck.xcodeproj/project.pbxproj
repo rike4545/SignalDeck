@@ -192,8 +192,8 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2610;
-				LastUpgradeCheck = 2620;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					935CFE1F2EE5C75500549FAD = {
 						CreatedOnToolsVersion = 26.1.1;
@@ -220,6 +220,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A1B2C3D4E5F6789012345673 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 935CFE212EE5C75500549FAD /* Products */;
