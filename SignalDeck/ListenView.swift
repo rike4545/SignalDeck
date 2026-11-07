@@ -29,7 +29,7 @@ struct ListenView: View {
                     )
                 } else {
                     ContentUnavailableView {
-                        Label("Your listening library", systemImage: "headphones")
+                        Label("Start listening", systemImage: "headphones")
                     } description: {
                         Text("Bring a document into SignalDeck and listen while you read, commute, or take a break.")
                     } actions: {
@@ -39,7 +39,7 @@ struct ListenView: View {
                             Label("Import a document", systemImage: "doc.badge.plus")
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.orange)
+                        .tint(SignalDeckPalette.accent)
                     }
                     .padding(.vertical, 22)
                 }
