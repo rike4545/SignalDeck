@@ -33,6 +33,10 @@ final class AdMobConsentManager: ObservableObject {
                     NSLog("AdMob consent update failed: \(error.localizedDescription)")
                 }
 
+                // A previous valid consent choice may already allow ads. Check it
+                // immediately, then check again after any required form is dismissed.
+                self.refreshConsentState()
+
                 do {
                     try await ConsentForm.loadAndPresentIfRequired(from: nil)
                 } catch {
