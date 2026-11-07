@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 #if canImport(GoogleMobileAds) && canImport(UIKit)
 import GoogleMobileAds
