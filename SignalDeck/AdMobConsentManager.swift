@@ -24,7 +24,7 @@ final class AdMobConsentManager: ObservableObject {
         guard !didRequestConsentUpdate else { return }
         didRequestConsentUpdate = true
 
-        let parameters = ConsentRequestParameters()
+        let parameters = RequestParameters()
         ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { [weak self] error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
