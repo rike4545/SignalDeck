@@ -57,7 +57,7 @@ struct HomeView: View {
     }()
 
     var body: some View {
-        NavigationStack {
+        NavigationSplitView {
             List {
                 headerCard
                     .listRowSeparator(.hidden)
@@ -219,7 +219,15 @@ struct HomeView: View {
             .sheet(isPresented: $showAddSource) {
                 AddSourceWizardView()
             }
+        } detail: {
+            ContentUnavailableView(
+                "Select a story",
+                systemImage: "newspaper",
+                description: Text("Choose a story from your SignalDeck feed to read its coverage.")
+            )
+            .navigationTitle("SignalDeck")
         }
+        .navigationSplitViewStyle(.balanced)
     }
 
     // MARK: - Preferences sync
