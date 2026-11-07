@@ -79,6 +79,14 @@ struct ReaderView: View {
                     .padding()
             }
         }
+        // Clearly separated footer placement; the article remains scrollable above it.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            NativeAdCardView()
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 6)
+                .background(.bar)
+        }
         .navigationTitle(headline.sourceName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
