@@ -195,9 +195,9 @@ struct HomeView: View {
                             Label("Coverage", systemImage: "chart.bar.doc.horizontal")
                         }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "square.grid.2x2")
                     }
-                    .accessibilityLabel("More")
+                    .accessibilityLabel("More actions")
                 }
             }
 
