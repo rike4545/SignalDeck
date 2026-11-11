@@ -14,4 +14,4 @@ Open `SignalDeck.xcodeproj` in Xcode, select a development team, and run the
 
 ## License
 
-SignalDeck is available under the [MIT License](LICENSE).
+Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE).
