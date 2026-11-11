@@ -138,7 +138,7 @@ enum PresetSourceSeeder {
         .init(
             name: "CNN",
             homepageURL: "https://www.cnn.com",
-            feedURL: "http://rss.cnn.com/rss/cnn_topstories.rss",
+            feedURL: "https://rss.cnn.com/rss/cnn_topstories.rss",
             type: .rss,
             defaultRegion: .national,
             enabled: true

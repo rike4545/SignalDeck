@@ -3,7 +3,7 @@
 //  SignalDeck
 //
 //  - Injects SignalDeckStore as EnvironmentObject
-//  - Resilient SwiftData container creation (reset-on-failure, including -wal/-shm)
+//  - Resilient SwiftData container creation (quarantine-on-failure, including -wal/-shm)
 //  - Registers + schedules Background Refresh (requires Info.plist identifiers + capability)
 //  - Seeds a small set of HTTPS-first RSS sources for a reliable first run
 //
@@ -67,14 +67,9 @@ struct SignalDeckApp: App {
             let config = ModelConfiguration(schema: schema, url: storeURL)
             return try ModelContainer(for: schema, configurations: [config])
         } catch {
-            // Reset-on-failure: delete store + SQLite sidecars then retry, otherwise fall back to in-memory.
-            let fm = FileManager.default
-            let walURL = baseDir.appendingPathComponent(storeURL.lastPathComponent + "-wal")
-            let shmURL = baseDir.appendingPathComponent(storeURL.lastPathComponent + "-shm")
-
-            try? fm.removeItem(at: storeURL)
-            try? fm.removeItem(at: walURL)
-            try? fm.removeItem(at: shmURL)
+            // Reset-on-failure: move the store + SQLite sidecars aside (never delete user data),
+            // then retry with a fresh store, otherwise fall back to in-memory.
+            quarantineStoreFiles(at: storeURL, in: baseDir, error: error)
 
             do {
                 let config = ModelConfiguration(schema: schema, url: storeURL)
@@ -84,6 +79,32 @@ struct SignalDeckApp: App {
                 return try! ModelContainer(for: schema, configurations: [mem])
             }
         }
+    }
+
+    /// Moves an unreadable store and its -wal/-shm sidecars into
+    /// Application Support/RecoveredStores/<timestamp>/ so a failed migration
+    /// never destroys the user's sources. The files can be restored by hand.
+    private static func quarantineStoreFiles(at storeURL: URL, in baseDir: URL, error: Error) {
+        let fm = FileManager.default
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let backupDir = baseDir
+            .appendingPathComponent("RecoveredStores", isDirectory: true)
+            .appendingPathComponent(stamp, isDirectory: true)
+        try? fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
+
+        for suffix in ["", "-wal", "-shm"] {
+            let source = baseDir.appendingPathComponent(storeURL.lastPathComponent + suffix)
+            guard fm.fileExists(atPath: source.path) else { continue }
+            let destination = backupDir.appendingPathComponent(source.lastPathComponent)
+            do {
+                try fm.moveItem(at: source, to: destination)
+            } catch {
+                // Last resort: if the move fails the retry below would hit the same
+                // broken file, so remove it to let the app open.
+                try? fm.removeItem(at: source)
+            }
+        }
+        print("SignalDeck: store could not be opened (\(error)); moved to \(backupDir.path)")
     }
 
     // MARK: - Preset seeding (HTTPS-first)

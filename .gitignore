@@ -16,3 +16,9 @@ build/
 .env.*
 *.p12
 *.mobileprovision
+
+# Secrets and signing material: never commit
+*.p8
+*.jks
+*.keystore
+*.pem
