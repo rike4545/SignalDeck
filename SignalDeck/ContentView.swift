@@ -3308,7 +3308,7 @@ private struct HeadlinesHeroCard: View {
     }
 }
 
-private struct HeroBackdropShapes: View {
+struct HeroBackdropShapes: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 24, style: .continuous)

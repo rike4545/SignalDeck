@@ -13,6 +13,23 @@ struct StackDetailView: View {
     var body: some View {
         List {
             Section {
+                HStack(spacing: 12) {
+                    SourceDots(names: stack.uniqueSources, maxVisible: 5)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(stack.items.count) stories from \(stack.uniqueSources.count) sources")
+                            .font(BrandTheme.headlineFont())
+                        Text(stack.uniqueSources.joined(separator: ", "))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 6)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                .listRowBackground(BrandTheme.cardSurface(for: appSettings.effectiveHighContrast))
+            }
+
+            Section {
                 ForEach(sortedItems) { h in
                     NavigationLink {
                         ReaderView(headline: h)
@@ -30,6 +47,7 @@ struct StackDetailView: View {
                         }
                         .tint(.gray)
                     }
+                    .listRowBackground(BrandTheme.cardSurface(for: appSettings.effectiveHighContrast))
                     // Same actions for VoiceOver / Switch Control users.
                     .accessibilityAction(named: h.isSaved ? "Unsave" : "Save") { toggleSaved(h) }
                     .accessibilityAction(named: h.isRead ? "Mark unread" : "Mark read") { toggleRead(h) }
@@ -49,6 +67,7 @@ struct StackDetailView: View {
                 }
             }
         }
+        .listStyle(.insetGrouped)
         .stacksScreenBackground(highContrast: appSettings.effectiveHighContrast)
         .navigationTitle("Coverage")
         .navigationBarTitleDisplayMode(.inline)

@@ -63,14 +63,21 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
-                headerCard
+                heroCard
                     .listRowSeparator(.hidden)
-                    .listRowInsets(.init(top: 16, leading: 14, bottom: 8, trailing: 14))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(.init(top: 12, leading: 16, bottom: 6, trailing: 16))
+
+                filterRow
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(.init(top: 2, leading: 16, bottom: 6, trailing: 16))
 
                 if stacks.isEmpty {
                     emptyState
                         .listRowSeparator(.hidden)
-                        .listRowInsets(.init(top: 16, leading: 14, bottom: 16, trailing: 14))
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(.init(top: 12, leading: 16, bottom: 16, trailing: 16))
                 } else {
                     ForEach(Array(stacks.enumerated()), id: \.element.id) { index, stack in
                         Group {
@@ -97,14 +104,17 @@ struct HomeView: View {
                                 bumpRecompute()
                             }
                         )
-                        .listRowInsets(.init(top: 10, leading: 14, bottom: 10, trailing: 14))
+                        .listRowBackground(Color.clear)
+                        // Extra room under piled stacks so the card edges peeking out are not cropped.
+                        .listRowInsets(.init(top: 8, leading: 16, bottom: stack.items.count > 1 ? 22 : 10, trailing: 16))
                         .listRowSeparator(.hidden)
 
                         // Sponsored placement: a labeled card *between* stories (never pinned or overlapping
                         // controls), after the third stack and then every tenth.
                         if showsAds, index == 2 || (index > 2 && (index - 2) % 10 == 0) {
                             HeadlinesBannerCard()
-                                .listRowInsets(.init(top: 14, leading: 14, bottom: 14, trailing: 14))
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(.init(top: 14, leading: 16, bottom: 14, trailing: 16))
                                 .listRowSeparator(.hidden)
                         }
                         }
@@ -408,7 +418,146 @@ struct HomeView: View {
         if let last = store.lastRefreshAt {
             return Self.rtf.localizedString(for: last, relativeTo: Date())
         }
-        return "—"
+        return ""
+    }
+
+    private func dedupe(_ rows: [Headline]) -> [Headline] {
+        var seenURL = Set<String>()
+        var seenTitleDomain = Set<String>()
+        var out: [Headline] = []
+        out.reserveCapacity(rows.count)
+
+        for h in rows {
+            let urlKey = canonicalURLKey(h.url)
+            if !urlKey.isEmpty {
+                if seenURL.contains(urlKey) { continue }
+                seenURL.insert(urlKey)
+            }
+
+            // Title+domain fallback (helps when multiple URLs point to same story)
+            let td = normalizeTitle(h.title) + "|" + h.domain.lowercased()
+            if seenTitleDomain.contains(td) { continue }
+            seenTitleDomain.insert(td)
+
+            out.append(h)
+        }
+
+        return out
+    }
+
+    private func canonicalURLKey(_ raw: String) -> String {
+        guard var comps = URLComponents(string: raw) else {
+            return raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        }
+        comps.fragment = nil
+
+        if let items = comps.queryItems, !items.isEmpty {
+            let filtered = items.filter { item in
+                let k = item.name.lowercased()
+                if k.hasPrefix("utm_") { return false }
+                if k == "fbclid" { return false }
+                if k == "gclid" { return false }
+                if k == "mc_cid" || k == "mc_eid" { return false }
+                if k == "cmpid" || k == "cmp" { return false }
+                if k == "ref" || k == "ref_src" { return false }
+                return true
+            }
+            comps.queryItems = filtered.isEmpty ? nil : filtered
+        }
+
+        let normalized = comps.url?.absoluteString ?? raw
+        return normalized.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    private func normalizeTitle(_ t: String) -> String {
+        t.lowercased()
+            .replacingOccurrences(of: "’", with: "'")
+            .replacingOccurrences(of: "“", with: "\"")
+            .replacingOccurrences(of: "”", with: "\"")
+            .replacingOccurrences(of: "–", with: "-")
+            .replacingOccurrences(of: "—", with: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // MARK: - Refresh
+
+    private func refresh() async {
+        guard !store.isRefreshing else { return }
+
+        await store.refreshAll(context: modelContext)
+
+        // Ensure stacks update even if refresh didn’t change count (e.g. metadata changes)
+        bumpRecompute()
+    }
+
+    // MARK: - Empty state
+
+    private var emptyState: some View {
+        let enabledSources = allSources.filter { $0.enabled }
+        return VStack(spacing: 16) {
+            if allSources.isEmpty {
+                StacksEmptyState(
+                    systemImage: "tray",
+                    title: "No sources yet",
+                    message: "Add a source to start building your SignalDeck feed."
+                )
+            } else if enabledSources.isEmpty {
+                StacksEmptyState(
+                    systemImage: "tray.slash",
+                    title: "All sources are disabled",
+                    message: "Enable at least one source to fetch headlines."
+                )
+            } else {
+                StacksEmptyState(
+                    systemImage: "newspaper",
+                    title: "No headlines yet",
+                    message: "Pull to refresh to fetch the latest headlines."
+                )
+            }
+
+            AdaptiveStack(horizontalAlignment: .center, spacing: 10) {
+                Button {
+                    showAddSource = true
+                } label: {
+                    Label("Add Source", systemImage: "plus")
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(BrandTheme.accent)
+
+                NavigationLink {
+                    SourcesView()
+                } label: {
+                    Label("Manage", systemImage: "tray.full")
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .tint(BrandTheme.accent)
+            }
+        }
+        .padding(20)
+        .stacksCard()
+    }
+
+    // MARK: - Header metrics
+
+    private var enabledSourcesCount: Int {
+        allSources.reduce(into: 0) { $0 += $1.enabled ? 1 : 0 }
+    }
+
+    private var unreadCount: Int {
+        allHeadlines.reduce(into: 0) { $0 += $1.isRead ? 0 : 1 }
+    }
+
+    private var savedCount: Int {
+        allHeadlines.reduce(into: 0) { $0 += $1.isSaved ? 1 : 0 }
+    }
+
+    private var lastRefreshText: String {
+        if let last = store.lastRefreshAt {
+            return Self.rtf.localizedString(for: last, relativeTo: Date())
+        }
+        return ""
     }
 
     private func dedupe(_ rows: [Headline]) -> [Headline] {
@@ -527,82 +676,54 @@ struct HomeView: View {
 
     // MARK: - Header
 
-    private var headerCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            AdaptiveStack(horizontalAlignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("SignalDeck")
-                        .font(.system(.title2, design: .serif).weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Your focused news stack")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+    private var heroCard: some View {
+        StacksHeroCard(
+            enabledSources: enabledSourcesCount,
+            unread: unreadCount,
+            saved: savedCount,
+            lastRefresh: lastRefreshText,
+            isRefreshing: store.isRefreshing,
+            canRefresh: enabledSourcesCount > 0,
+            summary: store.lastRefreshSummary,
+            error: store.lastRefreshError,
+            onRefresh: { Task { await refresh() } }
+        )
+    }
+
+    private var filterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                FilterChip(
+                    label: "Unread",
+                    isOn: store.unreadOnly,
+                    systemImage: "circle.fill"
+                ) {
+                    store.unreadOnly.toggle()
+                    bumpRecompute()
                 }
-                Spacer(minLength: 0)
-                Button { Task { await refresh() } } label: {
-                    if store.isRefreshing {
-                        ProgressView().controlSize(.small)
-                            .accessibilityLabel("Refreshing")
-                    } else {
-                        Label("Refresh", systemImage: "arrow.clockwise")
-                    }
+
+                FilterChip(
+                    label: "Saved",
+                    isOn: store.savedOnly,
+                    systemImage: "bookmark.fill"
+                ) {
+                    store.savedOnly.toggle()
+                    bumpRecompute()
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(BrandTheme.accent)
-                .disabled(store.isRefreshing || enabledSourcesCount == 0)
-            }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 10)], alignment: .leading, spacing: 10) {
-                StatPill(label: "Sources", value: "\(enabledSourcesCount)")
-                StatPill(label: "Unread", value: "\(unreadCount)")
-                StatPill(label: "Saved", value: "\(savedCount)")
-                StatPill(label: "Last", value: lastRefreshText)
-            }
-
-            if let summary = store.lastRefreshSummary {
-                Text(summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            if let err = store.lastRefreshError {
-                Label(err, systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(A11yColor.warning)
-            }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                if !debouncedSearch.isEmpty {
                     FilterChip(
-                        label: "Unread",
-                        isOn: store.unreadOnly,
-                        systemImage: "circle.fill"
+                        label: "Search: \(debouncedSearch)",
+                        isOn: true,
+                        systemImage: "xmark.circle.fill"
                     ) {
-                        store.unreadOnly.toggle()
+                        store.searchText = ""
+                        debouncedSearch = ""
                         bumpRecompute()
                     }
+                }
 
-                    FilterChip(
-                        label: "Saved",
-                        isOn: store.savedOnly,
-                        systemImage: "bookmark.fill"
-                    ) {
-                        store.savedOnly.toggle()
-                        bumpRecompute()
-                    }
-
-                    if !debouncedSearch.isEmpty {
-                        FilterChip(
-                            label: "Search: \(debouncedSearch)",
-                            isOn: true,
-                            systemImage: "xmark.circle.fill"
-                        ) {
-                            store.searchText = ""
-                            debouncedSearch = ""
-                            bumpRecompute()
-                        }
-                    }
-
+                if store.unreadOnly || store.savedOnly || !debouncedSearch.isEmpty {
                     Button {
                         store.unreadOnly = false
                         store.savedOnly = false
@@ -612,27 +733,16 @@ struct HomeView: View {
                     } label: {
                         Label("Clear filters", systemImage: "xmark.circle")
                             .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(BrandTheme.accent)
                 }
             }
+            .padding(.horizontal, 2)
         }
-        .padding(14)
-        .background(
-            LinearGradient(
-                colors: appSettings.effectiveHighContrast
-                    ? [BrandTheme.cardSurface(for: true), BrandTheme.cardSurface(for: true)]
-                    : [BrandTheme.accent.opacity(0.12), BrandTheme.accent.opacity(0.04)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(BrandTheme.border(for: appSettings.effectiveHighContrast), lineWidth: appSettings.effectiveHighContrast ? 1.5 : 0.5)
-        )
+        .scrollClipDisabled()
     }
 }
 
@@ -651,89 +761,99 @@ private struct StackCard: View {
     let onToggleSaveTop: () -> Void
     let onMarkAllRead: () -> Void
 
+    /// A pile of cards for stories several items deep: one edge for two items, two for three or more.
+    private var layerCount: Int {
+        switch stack.items.count {
+        case ..<2: return 0
+        case 2: return 1
+        default: return 2
+        }
+    }
+
+    private var sourceLine: String {
+        guard let first = stack.uniqueSources.first else { return stack.top.sourceName }
+        let others = stack.uniqueSources.count - 1
+        return others > 0 ? String(localized: "\(first) + \(others) more") : first
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
 
             Button {
-                isExpanded.toggle()
+                if appSettings.effectiveReduceMotion {
+                    isExpanded.toggle()
+                } else {
+                    withAnimation(.snappy(duration: 0.25)) { isExpanded.toggle() }
+                }
             } label: {
-                AdaptiveStack(horizontalAlignment: .top, spacing: 12) {
-                    if let thumb = stack.top.imageURL,
-                       let url = URL(string: thumb) {
-                        AsyncImage(url: url) { phase in
-                            switch phase {
-                            case .success(let img):
-                                img.resizable().scaledToFill()
-                            case .failure:
-                                Color.secondary.opacity(0.12)
-                            case .empty:
-                                Color.secondary.opacity(0.08)
-                            @unknown default:
-                                Color.secondary.opacity(0.12)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 8) {
+                        Capsule()
+                            .fill(BrandTheme.accentRibbon())
+                            .frame(width: 34, height: 4)
+                            .accessibilityHidden(true)
+
+                        Text(stack.relativeTime.uppercased())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(BrandTheme.accentDark)
+
+                        Spacer(minLength: 4)
+
+                        // Shapes + (when "Differentiate Without Color"/contrast is on) words, never color alone.
+                        if stack.top.isSaved {
+                            if appSettings.needsNonColorCues {
+                                StatusBadge(text: "Saved", systemImage: "bookmark.fill")
+                            } else {
+                                Image(systemName: "bookmark.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(BrandTheme.accent)
                             }
                         }
-                        .frame(width: 86, height: 86)
-                        .accessibilityHidden(true)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.secondary.opacity(0.12))
-                        )
+                        if !stack.top.isRead {
+                            if appSettings.needsNonColorCues {
+                                StatusBadge(text: "Unread", systemImage: "circle.fill", tint: BrandTheme.accent)
+                            } else {
+                                Circle()
+                                    .fill(BrandTheme.accent)
+                                    .frame(width: 8, height: 8)
+                            }
+                        }
+
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(stack.top.sourceName) • \(stack.relativeTime)")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                    Text(stack.top.title)
+                        .font(BrandTheme.headlineFont())
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                            Spacer(minLength: 4)
+                    // Headline-level only (see ContentPolicy): no excerpt or image is stored or shown.
 
-                            // Shapes + (when "Differentiate Without Color"/contrast is on) words, never color alone.
-                            if stack.top.isSaved {
-                                if appSettings.needsNonColorCues {
-                                    StatusBadge(text: "Saved", systemImage: "bookmark.fill")
-                                } else {
-                                    Image(systemName: "bookmark.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            if !stack.top.isRead {
-                                if appSettings.needsNonColorCues {
-                                    StatusBadge(text: "Unread", systemImage: "circle.fill", tint: BrandTheme.accent)
-                                } else {
-                                    Image(systemName: "circle.fill")
-                                        .font(.caption2)
-                                        .foregroundStyle(BrandTheme.accent)
-                                }
-                            }
+                    HStack(spacing: 10) {
+                        SourceDots(names: stack.uniqueSources)
 
-                            Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                        }
+                        Text(sourceLine)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
 
-                        Text(stack.top.title)
-                            .font(.headline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                        Spacer(minLength: 4)
 
-                        // Headline-level only (see ContentPolicy): no excerpt is stored or shown.
-
-                        HStack(spacing: 8) {
-                            Chip(stack.regionLabel)
-                            Chip("\(stack.uniqueSources.count) sources")
-                            if let r = stack.reasonTag { Chip(r) }
-                            Spacer()
-                        }
-                        .accessibilityHidden(true)
+                        Chip(stack.regionLabel)
                     }
+                    .accessibilityHidden(true)
                 }
                 .padding(.vertical, 2)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .frame(minHeight: 44)
+            .sensoryFeedback(.selection, trigger: isExpanded)
             // One clear VoiceOver element for the whole header, with the actions that were previously
             // reachable only by swipe or long-press.
             .accessibilityElement(children: .ignore)
@@ -758,7 +878,10 @@ private struct StackCard: View {
             }
 
             if isExpanded {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Divider()
+                        .padding(.bottom, 4)
+
                     ForEach(stack.previewItems) { h in
                         NavigationLink {
                             ReaderView(headline: h)
@@ -771,36 +894,39 @@ private struct StackCard: View {
                     NavigationLink {
                         StackDetailView(stack: stack)
                     } label: {
-                        HStack {
+                        HStack(spacing: 8) {
+                            Image(systemName: "rectangle.stack")
+                                .accessibilityHidden(true)
                             Text("View all coverage")
-                                .font(.callout.weight(.semibold))
-                            Spacer()
+                            Spacer(minLength: 4)
                             Text("\(stack.items.count)")
-                                .font(.callout.weight(.semibold))
+                                .monospacedDigit()
                                 .foregroundStyle(.secondary)
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.secondary)
                                 .accessibilityHidden(true)
                         }
-                        .padding(.top, 2)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(BrandTheme.accent)
+                        .padding(.top, 6)
                         .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("View all \(stack.items.count) stories in this stack")
                 }
-                .padding(.top, 6)
             }
         }
-        .padding(14)
+        .padding(16)
         .stacksCard()
+        .background { StackLayersBackground(layers: layerCount) }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(action: onToggleSaveTop) {
                 Label(stack.top.isSaved ? "Unsave top" : "Save top",
                       systemImage: stack.top.isSaved ? "bookmark.slash" : "bookmark")
             }
-            .tint(.blue)
+            .tint(BrandTheme.accent)
 
             Button(action: onMarkAllRead) {
                 Label("Mark all read", systemImage: "checkmark.circle")
@@ -823,42 +949,22 @@ private struct StackCard: View {
     }
 
     private struct Chip: View {
+        @Environment(AppSettingsStore.self) private var appSettings
         let text: String
         init(_ text: String) { self.text = text }
         var body: some View {
-            Text(text)
-                .font(.caption2.weight(.semibold))
+            Text(text.uppercased())
+                .font(.caption2.weight(.bold))
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
-                .background(Color.secondary.opacity(0.12))
-                .clipShape(Capsule())
+                .background(BrandTheme.iconFill(for: appSettings.effectiveHighContrast), in: Capsule())
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-private struct StatPill: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.callout.weight(.semibold))
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label): \(value)")
     }
 }
 
 private struct FilterChip: View {
+    @Environment(AppSettingsStore.self) private var appSettings
     let label: String
     let isOn: Bool
     let systemImage: String?
@@ -887,21 +993,24 @@ private struct FilterChip: View {
                 }
             }
             .font(.caption.weight(.semibold))
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(minHeight: 44)
-            .foregroundStyle(isOn ? Color.primary : Color.secondary)
+            .foregroundStyle(isOn ? BrandTheme.accentDark : Color.primary)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isOn ? BrandTheme.accent.opacity(0.18) : Color.secondary.opacity(0.08))
+                Capsule().fill(isOn ? BrandTheme.accent.opacity(0.16) : BrandTheme.cardSurface(for: appSettings.effectiveHighContrast))
             )
-            // Selected state is also a border + checkmark so it is visible without color.
+            // Selected state is a border + checkmark as well as a tint, so it reads without color.
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(isOn ? BrandTheme.accent : Color.clear, lineWidth: 1.5)
+                Capsule().stroke(
+                    isOn ? BrandTheme.accent : BrandTheme.border(for: appSettings.effectiveHighContrast),
+                    lineWidth: isOn ? 1.5 : 1
+                )
             )
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isOn)
         .accessibilityLabel(label)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
         .accessibilityHint(isOn ? "Turns this filter off" : "Turns this filter on")
@@ -919,24 +1028,33 @@ private struct MiniHeadlineRow: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(h.sourceName)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(Self.rtf.localizedString(for: h.publishedAt ?? h.fetchedAt, relativeTo: Date()))
+        HStack(alignment: .top, spacing: 10) {
+            SourceDots(names: [h.sourceName], maxVisible: 1)
+                .padding(.top, 1)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(h.title)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+
+                Text("\(h.sourceName) • \(Self.rtf.localizedString(for: h.publishedAt ?? h.fetchedAt, relativeTo: Date()))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Text(h.title)
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            Spacer(minLength: 4)
+
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.tertiary)
+                .padding(.top, 4)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 8)
         .frame(minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens the publisher's page")
     }
@@ -978,6 +1096,7 @@ private struct FilterSheet: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .stacksFormBackground()
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1100,6 +1219,7 @@ struct WhyThisStoryView: View {
                     }
                 }
             }
+            .stacksFormBackground()
             .navigationTitle("Why this story?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

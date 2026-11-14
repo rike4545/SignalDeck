@@ -79,6 +79,7 @@ struct AddSourceWizardView: View {
                 .padding(.bottom, 8)
             }
             .padding(.top, 12)
+            .stacksFormBackground()
             .navigationTitle("Add Source")
             .navigationBarTitleDisplayMode(.inline)
         }

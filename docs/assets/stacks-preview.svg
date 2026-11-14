@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 900" width="430" height="900" role="img" aria-labelledby="t d">
+  <title id="t">Illustration of the SignalDeck Stacks screen</title>
+  <desc id="d">A hand-drawn illustration of the Stacks tab: a red masthead with unread, saved and source counts, filter chips, and two story cards, the first drawn as a pile of cards with three source dots.</desc>
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4EFE9"/>
+      <stop offset="0.5" stop-color="#F6E8E2"/>
+      <stop offset="1" stop-color="#E9EEF0"/>
+    </linearGradient>
+    <linearGradient id="heroShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E12025"/>
+      <stop offset="0.5" stop-color="#F5B8AE"/>
+      <stop offset="1" stop-color="#8C2629"/>
+    </linearGradient>
+    <filter id="card" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.10"/>
+    </filter>
+    <filter id="phone" x="-10%" y="-5%" width="120%" height="115%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <clipPath id="screenClip"><rect x="18" y="18" width="394" height="864" rx="52"/></clipPath>
+  </defs>
+
+  <g font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <rect x="6" y="6" width="418" height="888" rx="64" fill="#1c1c1e" filter="url(#phone)"/>
+    <g clip-path="url(#screenClip)">
+      <rect x="18" y="18" width="394" height="864" fill="url(#screen)"/>
+
+      <!-- status + title -->
+      <text x="52" y="58" font-size="15" font-weight="600" fill="#1c1c1e">9:41</text>
+      <rect x="168" y="30" width="94" height="28" rx="14" fill="#000"/>
+      <text x="215" y="104" font-size="17" font-weight="600" fill="#1c1c1e" text-anchor="middle">Stacks</text>
+
+      <!-- hero -->
+      <g filter="url(#card)">
+        <rect x="34" y="124" width="362" height="262" rx="26" fill="#E12025"/>
+      </g>
+      <rect x="34" y="124" width="362" height="262" rx="26" fill="url(#heroShade)"/>
+      <circle cx="372" cy="132" r="96" fill="#fff" opacity="0.10"/>
+      <rect x="54" y="132" width="64" height="5" rx="2.5" fill="#fff" opacity="0.55"/>
+      <text x="54" y="164" font-size="12" font-weight="900" fill="#fff" letter-spacing="1.8">SIGNALDECK</text>
+      <text x="54" y="180" font-size="11" font-weight="600" fill="#fff" opacity="0.9">NOV 14, 2026</text>
+      <rect x="282" y="150" width="96" height="30" rx="15" fill="#fff" opacity="0.16"/>
+      <text x="330" y="170" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">Morning Desk</text>
+      <text x="54" y="222" font-size="28" font-weight="800" fill="#fff">Your stacks</text>
+      <text x="54" y="246" font-size="14" font-weight="500" fill="#fff" opacity="0.9">12 unread from 3 sources</text>
+      <g>
+        <rect x="54" y="262" width="100" height="62" rx="14" fill="#fff" opacity="0.16"/>
+        <text x="104" y="291" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+        <text x="104" y="311" font-size="10" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0.6">UNREAD</text>
+        <rect x="165" y="262" width="100" height="62" rx="14" fill="#fff" opacity="0.16"/>
+        <text x="215" y="291" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+        <text x="215" y="311" font-size="10" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0.6">SAVED</text>
+        <rect x="276" y="262" width="100" height="62" rx="14" fill="#fff" opacity="0.16"/>
+        <text x="326" y="291" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+        <text x="326" y="311" font-size="10" font-weight="600" fill="#fff" text-anchor="middle" letter-spacing="0.6">SOURCES</text>
+      </g>
+      <rect x="54" y="336" width="118" height="36" rx="18" fill="#fff"/>
+      <text x="113" y="359" font-size="14" font-weight="600" fill="#E12025" text-anchor="middle">↻  Refresh</text>
+      <text x="186" y="359" font-size="12" font-weight="500" fill="#fff" opacity="0.9">Updated 2 min ago</text>
+
+      <!-- chips -->
+      <rect x="34" y="404" width="108" height="38" rx="19" fill="#E12025" fill-opacity="0.16" stroke="#E12025" stroke-width="1.5"/>
+      <text x="88" y="428" font-size="13" font-weight="600" fill="#8C2629" text-anchor="middle">● Unread ✓</text>
+      <rect x="152" y="404" width="92" height="38" rx="19" fill="#FFFDFC" stroke="#DCCFC8"/>
+      <text x="198" y="428" font-size="13" font-weight="600" fill="#1c1c1e" text-anchor="middle">▮ Saved</text>
+
+      <!-- stack card with layers -->
+      <rect x="64" y="486" width="302" height="150" rx="18" fill="#FFFDFC" stroke="#DCCFC8" opacity="0.8"/>
+      <rect x="50" y="478" width="330" height="150" rx="18" fill="#FFFDFC" stroke="#DCCFC8"/>
+      <g filter="url(#card)">
+        <rect x="34" y="458" width="362" height="156" rx="18" fill="#FFFDFC" stroke="#E7D9D2"/>
+      </g>
+      <rect x="54" y="476" width="34" height="4" rx="2" fill="url(#ribbon)"/>
+      <text x="98" y="482" font-size="11" font-weight="700" fill="#8C2629">2H AGO</text>
+      <circle cx="352" cy="478" r="4" fill="#E12025"/>
+      <text x="372" y="482" font-size="12" font-weight="700" fill="#8e8e93" text-anchor="middle">›</text>
+      <text x="54" y="512" font-size="17" font-weight="600" fill="#1c1c1e">Town board approves waterfront</text>
+      <text x="54" y="534" font-size="17" font-weight="600" fill="#1c1c1e">plan after three-hour hearing</text>
+      <g stroke="#FFFDFC" stroke-width="2">
+        <circle cx="66" cy="572" r="12" fill="#1F5FBF"/>
+        <circle cx="85" cy="572" r="12" fill="#7040B8"/>
+        <circle cx="104" cy="572" r="12" fill="#0B6E4F"/>
+      </g>
+      <g fill="#fff" font-size="12" font-weight="700" text-anchor="middle">
+        <text x="66" y="576">R</text><text x="85" y="576">S</text><text x="104" y="576">N</text>
+      </g>
+      <text x="124" y="576" font-size="12" font-weight="600" fill="#6b6b70">RiverheadLOCAL + 2 more</text>
+      <rect x="290" y="560" width="88" height="24" rx="12" fill="#E12025" fill-opacity="0.10"/>
+      <text x="334" y="576" font-size="10" font-weight="700" fill="#6b6b70" text-anchor="middle" letter-spacing="0.5">LONG ISLAND</text>
+
+      <!-- second card -->
+      <g filter="url(#card)">
+        <rect x="34" y="650" width="362" height="112" rx="18" fill="#FFFDFC" stroke="#E7D9D2"/>
+      </g>
+      <rect x="54" y="668" width="34" height="4" rx="2" fill="url(#ribbon)"/>
+      <text x="98" y="674" font-size="11" font-weight="700" fill="#8C2629">5H AGO</text>
+      <text x="54" y="702" font-size="17" font-weight="600" fill="#1c1c1e">School budget vote set for</text>
+      <text x="54" y="724" font-size="17" font-weight="600" fill="#1c1c1e">next Tuesday</text>
+      <g stroke="#FFFDFC" stroke-width="2"><circle cx="66" cy="744" r="12" fill="#A02E6B"/></g>
+      <text x="66" y="748" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">N</text>
+      <text x="86" y="748" font-size="12" font-weight="600" fill="#6b6b70">Newsday</text>
+      <rect x="290" y="732" width="88" height="24" rx="12" fill="#E12025" fill-opacity="0.10"/>
+      <text x="334" y="748" font-size="10" font-weight="700" fill="#6b6b70" text-anchor="middle" letter-spacing="0.5">LONG ISLAND</text>
+
+      <!-- tab bar -->
+      <rect x="18" y="790" width="394" height="92" fill="#FBF5F0"/>
+      <line x1="18" y1="790" x2="412" y2="790" stroke="#DCCFC8"/>
+      <g font-size="10" font-weight="600" text-anchor="middle" fill="#6b6b70">
+        <text x="62" y="846">Local</text>
+        <text x="148" y="846" fill="#E12025">Stacks</text>
+        <text x="215" y="846">Community</text>
+        <text x="282" y="846">Saved</text>
+        <text x="368" y="846">More</text>
+      </g>
+      <g fill="#6b6b70">
+        <rect x="52" y="808" width="20" height="20" rx="4"/>
+        <rect x="272" y="808" width="20" height="20" rx="4"/>
+        <circle cx="215" cy="818" r="10"/>
+        <circle cx="368" cy="818" r="10"/>
+      </g>
+      <g fill="#E12025">
+        <rect x="142" y="814" width="20" height="14" rx="3"/>
+        <rect x="145" y="808" width="14" height="14" rx="3" opacity="0.5"/>
+      </g>
+      <rect x="150" y="868" width="130" height="5" rx="2.5" fill="#1c1c1e" opacity="0.6"/>
+    </g>
+  </g>
+</svg>

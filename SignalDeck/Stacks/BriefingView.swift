@@ -120,6 +120,7 @@ struct BriefingView: View {
                     }
                 }
             }
+            .stacksFormBackground()
             .navigationTitle("Briefing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

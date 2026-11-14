@@ -438,10 +438,13 @@ private struct SourceRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            AdaptiveStack(spacing: 10) {
-                Text(source.name)
-                    .font(.headline)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            AdaptiveStack(horizontalAlignment: .center, spacing: 10) {
+                HStack(spacing: 10) {
+                    SourceDots(names: [source.name], maxVisible: 1)
+                    Text(source.name)
+                        .font(.headline)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                }
 
                 Spacer(minLength: 8)
 
@@ -613,7 +616,8 @@ private struct SourceCoverageDetailView: View {
                 }
             }
         }
-        .navigationTitle(source.name)
+        .stacksFormBackground()
+            .navigationTitle(source.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -716,6 +720,7 @@ private struct SourceEditorView: View {
                     }
                 }
             }
+            .stacksFormBackground()
             .navigationTitle("Edit Source")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

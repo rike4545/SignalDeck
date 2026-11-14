@@ -237,9 +237,12 @@ struct ReaderView: View {
                 .accessibilityAddTraits(.isHeader)
 
             // Attribution: the story lives on the publisher's page below; SignalDeck only links to it.
-            Text("From \(headline.sourceName)")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                SourceDots(names: [headline.sourceName], maxVisible: 1)
+                Text("From \(headline.sourceName)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
 
             let d = headline.publishedAt ?? headline.fetchedAt
             Text("\(domain.isEmpty ? "" : domain + " • ")\(d.formatted(date: .abbreviated, time: .shortened))")
@@ -263,6 +266,14 @@ struct ReaderView: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandTheme.cardFill(for: appSettings.effectiveHighContrast))
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(BrandTheme.accentRibbon())
+                .frame(height: 3)
+                .accessibilityHidden(true)
+        }
     }
 
     private func errorOverlay(
