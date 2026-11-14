@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Not tracking: the app does not request App Tracking Transparency permission or link data for
+	     tracking. If you add the ATT prompt (see docs/RELEASE_CHECKLIST.md), set this to true and list
+	     the tracking domains of the Google Mobile Ads SDK. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!-- Data the app itself collects. Google Mobile Ads and Firebase declare their own collection in the
+	     privacy manifests that ship inside their SDKs. -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- CA92.1: read and write the app's own settings and saved items. -->
+				<string>CA92.1</string>
+				<!-- 1C8F.1: share headlines and settings with the widget through the App Group. -->
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

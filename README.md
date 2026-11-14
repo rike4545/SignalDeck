@@ -101,6 +101,7 @@ SignalDeck/
 | Document | What's in it |
 | --- | --- |
 | [Content policy](docs/CONTENT_POLICY.md) | Why and how SignalDeck avoids free-riding on publishers |
+| [Ads](docs/ADS.md) | AdMob placements, gating, and privacy and consent status |
 | [Design language](docs/DESIGN.md) | Looks, tokens and components behind the UI |
 | [Accessibility](docs/ACCESSIBILITY.md) | What is supported and how to test it |
 | [Release checklist](docs/RELEASE_CHECKLIST.md) | Apple, Firebase and AdMob setup before shipping |

@@ -32,7 +32,8 @@ The code uses the AdMob app `ca-app-pub-9917450718827221~7971521877`, banner `Lo
 - [ ] In AdMob, link that app to the **SignalDeck** App Store listing (Apps > app settings), or create a new
       AdMob app for `Me.SignalDeck` and update `AdMobConfig` and `Info.plist` (`GADApplicationIdentifier`).
 - [ ] The old SignalDeck AdMob app (`~9192745419`, banner `/9356396946`) is no longer used in code.
-- [ ] Add Google's User Messaging Platform consent flow before ad requests (see FEATURE_IDEAS.md).
+- [ ] Add Google's User Messaging Platform consent flow before ad requests, and decide on the ATT prompt.
+      See [ADS.md](ADS.md) for placements, the privacy manifests that are in place, and the open decisions.
 
 ## 5. Before upload
 - [ ] Build and run unit tests and UI tests in Xcode 26 (this repo was edited without a compiler).
