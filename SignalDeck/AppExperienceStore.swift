@@ -26,8 +26,9 @@ final class AppExperienceStore {
 
     var shouldPresentOnboarding: Bool { false }
 
+    /// Ads show only after the 30-second quiet start AND once consent allows ad requests (UMP).
     var canShowAds: Bool {
-        adsUnlockedForSession
+        adsUnlockedForSession && ConsentManager.shared.canRequestAds
     }
 
     func startSession() {

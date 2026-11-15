@@ -49,7 +49,7 @@ struct SignalDeckApp: App {
         #if DEBUG
         MobileAds.shared.requestConfiguration.testDeviceIdentifiers = ["SIMULATOR"]
         #endif
-        MobileAds.shared.start(completionHandler: nil)
+        // The Mobile Ads SDK is started by ConsentManager once consent allows it (see ConsentManager.swift).
         HeadlinesBackgroundRefreshManager.shared.register()
     }
 
@@ -68,6 +68,11 @@ struct SignalDeckApp: App {
             .environment(notificationRouter)
             .environmentObject(stacksStore)
             .modelContainer(StacksPersistence.shared)
+            .task {
+                // Give the first frame a moment so Google's consent form (if one is needed) has a window to present from.
+                try? await Task.sleep(for: .milliseconds(600))
+                ConsentManager.shared.gatherConsentAndStartAds()
+            }
             .task {
                 let stacksContext = ModelContext(StacksPersistence.shared)
                 StacksPersistence.purgeStoredExcerpts(in: stacksContext)

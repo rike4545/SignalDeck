@@ -1294,6 +1294,21 @@ private struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 2)
+
+                // Google requires a way to revisit the consent choice wherever a consent form applies.
+                if ConsentManager.shared.privacyOptionsRequired {
+                    Button {
+                        ConsentManager.shared.presentPrivacyOptions()
+                    } label: {
+                        settingsActionRow(
+                            title: "Ad Privacy Choices",
+                            subtitle: "Review or change your choices for personalized ads.",
+                            systemImage: "hand.raised"
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens the privacy choices form")
+                }
             }
 
             Section("Accessibility") {

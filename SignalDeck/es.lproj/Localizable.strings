@@ -281,3 +281,8 @@
 "Local headlines, stacks from any source you add, community links, and recents are all one tap away from the tab bar." = "Titulares locales, grupos de cualquier fuente que añadas, enlaces comunitarios y recientes están a un toque en la barra de pestañas.";
 "SignalDeck is a news reader that starts local. It brings Riverhead and North Fork headlines together with story stacks from any RSS or Atom source you follow, plus saved stories, meeting notes, and recent reads, and it always sends you to the publisher's own page." = "SignalDeck es un lector de noticias que empieza por lo local. Reúne titulares de Riverhead y North Fork con grupos de historias de cualquier fuente RSS o Atom que sigas, además de historias guardadas, notas de reuniones y lecturas recientes, y siempre te lleva a la página del propio medio.";
 "Briefings built for public meetings, civic context, and follow-ups, starting with Riverhead." = "Resúmenes para reuniones públicas, contexto cívico y seguimientos, empezando por Riverhead.";
+
+/* Consent (UMP) */
+"Ad Privacy Choices" = "Opciones de privacidad de anuncios";
+"Review or change your choices for personalized ads." = "Revisa o cambia tus opciones sobre anuncios personalizados.";
+"Opens the privacy choices form" = "Abre el formulario de opciones de privacidad";
