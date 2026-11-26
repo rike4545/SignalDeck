@@ -93,7 +93,10 @@ SignalDeck/
 ├── SignalDeckWidget/        Home Screen widget
 ├── SignalDeckTests/         Unit tests (content policy, text sanitizer, accessibility plumbing)
 ├── SignalDeckUITests/       Accessibility-audit UI tests
-└── docs/                    Policy, accessibility, release, App Store copy, ideas
+├── docs/                    Policy, accessibility, ads, release, store copy, copy guide, ideas
+├── scripts/                 copy-lint.py (flags model-written copy)
+├── DESIGN.md                Visual language
+└── AGENTS.md                Agent instructions (CLAUDE.md imports it)
 ```
 
 ## Docs
@@ -102,7 +105,10 @@ SignalDeck/
 | --- | --- |
 | [Content policy](docs/CONTENT_POLICY.md) | Why and how SignalDeck avoids free-riding on publishers |
 | [Ads](docs/ADS.md) | AdMob placements, gating, and privacy and consent status |
-| [Design language](docs/DESIGN.md) | Looks, tokens and components behind the UI |
+| [DESIGN.md](DESIGN.md) | The visual language: looks, color, type, components, rules |
+| [Copy](docs/COPY.md) | How SignalDeck writes, and the linter that checks it |
+| [AGENTS.md](AGENTS.md) | Instructions for coding agents working on the repo |
+| [Credits](docs/CREDITS.md) | Design and copy guidance adopted from two open-source repos |
 | [Accessibility](docs/ACCESSIBILITY.md) | What is supported and how to test it |
 | [Release checklist](docs/RELEASE_CHECKLIST.md) | Apple, Firebase and AdMob setup before shipping |
 | [App Store copy](docs/APP_STORE_COPY.md) | Draft listing text with character counts |

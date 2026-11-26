@@ -56,6 +56,6 @@ SignalDeck now brings local headlines and story stacks together.
 - Screenshots to capture: Stacks (expanded stack), Local tab hero, Briefing with Listen, Sources health,
   Settings > Accessibility at a large text size.
 - App Privacy: ads (AdMob), on-device notes and preferences, user-added feeds, Firebase AI for note polishing.
-  No purchases, no accounts.
+  The app has no purchases and no accounts.
 - Age rating: news content from third parties; answer the questionnaire for unrestricted web access
   (the in-app reader loads publisher pages).

@@ -60,10 +60,8 @@
 "Ad-free access is now active." = "El acceso sin anuncios ya está activo.";
 "Purchase is pending approval." = "La compra está pendiente de aprobación.";
 "Purchase could not be completed." = "No se pudo completar la compra.";
-"Purchase failed. Please try again." = "La compra falló. Inténtalo de nuevo.";
 "Purchases restored." = "Compras restauradas.";
 "No active subscription was found." = "No se encontró una suscripción activa.";
-"Restore failed. Please try again." = "La restauración falló. Inténtalo de nuevo.";
 "Could not load subscription pricing." = "No se pudo cargar el precio de la suscripción.";
 "%d stories" = "%d historias";
 "Updated %@" = "Actualizado %@";
@@ -195,7 +193,6 @@
 "App Coded Locally." = "Aplicación programada localmente.";
 "Local News Matters." = "Riverhead en el registro";
 "Local News and Events" = "Noticias y eventos locales";
-"Riverhead Local. Local news and events." = "Riverhead Local. Noticias y eventos locales.";
 "About Riverhead Local" = "Acerca de Riverhead Local";
 "Riverhead Local is a local-news reader focused on headlines, saved stories, meeting notes, recent reads, and a cleaner in-app reading experience." = "Riverhead Local es un lector de noticias locales centrado en titulares, historias guardadas, notas de reuniones, lecturas recientes y una experiencia de lectura integrada más limpia.";
 "Privacy Summary" = "Resumen de privacidad";

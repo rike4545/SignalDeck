@@ -60,10 +60,8 @@
 "Ad-free access is now active." = "Ad-free access is now active.";
 "Purchase is pending approval." = "Purchase is pending approval.";
 "Purchase could not be completed." = "Purchase could not be completed.";
-"Purchase failed. Please try again." = "Purchase failed. Please try again.";
 "Purchases restored." = "Purchases restored.";
 "No active subscription was found." = "No active subscription was found.";
-"Restore failed. Please try again." = "Restore failed. Please try again.";
 "Could not load subscription pricing." = "Could not load subscription pricing.";
 "%d stories" = "%d stories";
 "Updated %@" = "Updated %@";
@@ -195,7 +193,6 @@
 "App Coded Locally." = "App Coded Locally.";
 "Local News Matters." = "Riverhead On The Record";
 "Local News and Events" = "Local News and Events";
-"Riverhead Local. Local news and events." = "Riverhead Local. Local news and events.";
 "About Riverhead Local" = "About Riverhead Local";
 "Riverhead Local is a local-news reader focused on headlines, saved stories, meeting notes, recent reads, and a cleaner in-app reading experience." = "Riverhead Local is a local-news reader focused on headlines, saved stories, meeting notes, recent reads, and a cleaner in-app reading experience.";
 "Privacy Summary" = "Privacy Summary";
