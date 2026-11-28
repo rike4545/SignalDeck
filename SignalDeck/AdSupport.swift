@@ -8,6 +8,8 @@ import SwiftUI
 enum AdSupportConfig {
     static let appName = "SignalDeck"
     static let removeAdsProductID = "Me.SignalDeck.removeads"
+    /// True when ad removal is a subscription rather than a one-time purchase.
+    static let removalIsSubscription = false
 }
 
 // MARK: - Policy
@@ -170,11 +172,17 @@ struct SupportDevelopmentSheet: View {
     }
 
     private var message: String {
+        let app = AdSupportConfig.appName
+        let subscription = AdSupportConfig.removalIsSubscription
         switch prompt {
         case .declinedConsent:
-            "No problem. \(AdSupportConfig.appName) stays free with basic, non-personalized ads. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
+            return subscription
+                ? "No problem. \(app) stays free with basic, non-personalized ads. If you'd rather see none, an ad-free subscription removes them and helps keep the app going."
+                : "No problem. \(app) stays free with basic, non-personalized ads. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
         case .monthlyReminder:
-            "\(AdSupportConfig.appName) is built and maintained by an independent developer. Supporting development pays for updates and new features. A one-time purchase removes every ad."
+            return subscription
+                ? "\(app) is built and maintained by an independent developer. Supporting development pays for updates and new features. An ad-free subscription removes every ad."
+                : "\(app) is built and maintained by an independent developer. Supporting development pays for updates and new features. A one-time purchase removes every ad."
         }
     }
 
