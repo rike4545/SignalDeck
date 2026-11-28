@@ -15,8 +15,17 @@ import UIKit
 
 struct HomeBannerAdView: View {
     @StateObject private var loadState = BannerLoadState()
+    private var consent = AdConsentGate.shared
+    private var removeAds = RemoveAdsStore.shared
 
     var body: some View {
+        // No ad request before consent allows it, and none after Remove Ads.
+        if consent.canRequestAds && !removeAds.isAdFree {
+            banner
+        }
+    }
+
+    private var banner: some View {
         BannerAdRepresentable(
             adUnitID: AdMobManager.bannerUnitID,
             loadState: loadState
