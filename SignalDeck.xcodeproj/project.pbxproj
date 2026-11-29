@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */; };
+		C2F753ECD4C200ED6102069A /* InMobiAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = A9B2F3F71742C04B493A046F /* InMobiAdapterTarget */; };
 		FA11690BC58BF49E1B3C17DF /* UnityAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = B9F062BEEEF0D8A87F43609D /* UnityAdapterTarget */; };
 /* End PBXBuildFile section */
 
@@ -71,6 +72,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0A1B2C3D4E5F67890123456 /* GoogleMobileAds in Frameworks */,
+				C2F753ECD4C200ED6102069A /* InMobiAdapterTarget in Frameworks */,
 				FA11690BC58BF49E1B3C17DF /* UnityAdapterTarget in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -133,6 +135,7 @@
 			name = SignalDeck;
 			packageProductDependencies = (
 				F0A1B2C3D4E5F67890123457 /* GoogleMobileAds */,
+				A9B2F3F71742C04B493A046F /* InMobiAdapterTarget */,
 				B9F062BEEEF0D8A87F43609D /* UnityAdapterTarget */,
 			);
 			productName = SignalDeck;
@@ -220,6 +223,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				F0A1B2C3D4E5F67890123458 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				C4A141363F4EB5AD5A175C2F /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */,
 				647F8B1A22F0E15B848493C1 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -465,6 +469,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				XROS_DEPLOYMENT_TARGET = 26.1;
+				OTHER_LDFLAGS = "-ObjC";
 			};
 			name = Debug;
 		};
@@ -516,6 +521,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				XROS_DEPLOYMENT_TARGET = 26.1;
+				OTHER_LDFLAGS = "-ObjC";
 			};
 			name = Release;
 		};
@@ -683,6 +689,14 @@
 				kind = branch;
 			};
 		};
+		C4A141363F4EB5AD5A175C2F /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/googleads-mobile-ios-mediation-inmobi.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -695,6 +709,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 647F8B1A22F0E15B848493C1 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */;
 			productName = UnityAdapterTarget;
+		};
+		A9B2F3F71742C04B493A046F /* InMobiAdapterTarget */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4A141363F4EB5AD5A175C2F /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */;
+			productName = InMobiAdapterTarget;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
