@@ -24,9 +24,10 @@ struct SignalDeckApp: App {
     private let container: ModelContainer
 
     init() {
+        FirebaseBootstrap.configureIfAvailable()
         self.container = Self.makeContainer()
 
-        AdMobManager.start()
+        // Mobile Ads starts in AdConsentGate, after Google's consent form.
         BackgroundRefresh.register()
         BackgroundRefresh.schedule(afterMinutes: 60)
     }
@@ -36,6 +37,13 @@ struct SignalDeckApp: App {
             RootView()
                 .environmentObject(store)
                 .modelContainer(container)
+                .removeAdsSupportPrompts()
+                .task {
+                    await RemoveAdsStore.shared.load()
+                    await AdConsentGate.shared.gatherConsentAndStartAds(
+                        skipAds: RemoveAdsStore.shared.isAdFree
+                    )
+                }
                 .task {
                     await seedPresetsIfEmpty()
                 }
