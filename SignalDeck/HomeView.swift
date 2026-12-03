@@ -579,7 +579,7 @@ struct HomeView: View {
                         debouncedSearch = ""
                         bumpRecompute()
                     } label: {
-                        Label("Clear", systemImage: "sparkles")
+                        Label("Clear", systemImage: "xmark.circle")
                             .font(.caption2.weight(.semibold))
                     }
                     .buttonStyle(.bordered)
@@ -691,7 +691,7 @@ private struct StackCard: View {
             .buttonStyle(.plain)
             .contextMenu {
                 Button(action: onOpenWhy) {
-                    Label("Why am I seeing this?", systemImage: "sparkles")
+                    Label("Why am I seeing this?", systemImage: "questionmark.circle")
                 }
                 Divider()
                 Button(action: onToggleSaveTop) {
