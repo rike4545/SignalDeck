@@ -177,8 +177,8 @@ struct SupportDevelopmentSheet: View {
         switch prompt {
         case .declinedConsent:
             return subscription
-                ? "No problem. \(app) stays free with basic, non-personalized ads. If you'd rather see none, an ad-free subscription removes them and helps keep the app going."
-                : "No problem. \(app) stays free with basic, non-personalized ads. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
+                ? "No problem. \(app) keeps working with basic, non-personalized ads. If you'd rather see none, an ad-free subscription removes them and helps keep the app going."
+                : "No problem. \(app) keeps working with basic, non-personalized ads. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
         case .monthlyReminder:
             return subscription
                 ? "\(app) is built and maintained by an independent developer. Supporting development pays for updates and new features. An ad-free subscription removes every ad."
