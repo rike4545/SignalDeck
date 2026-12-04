@@ -91,7 +91,7 @@ private struct BannerAdRepresentable: UIViewRepresentable {
         let availableWidth = width
         guard availableWidth > 0 else { return }
 
-        let adaptiveSize = currentOrientationAnchoredAdaptiveBanner(width: availableWidth)
+        let adaptiveSize = AdSizeBanner
         if adaptiveSize.size.width != context.coordinator.currentSize.size.width ||
             adaptiveSize.size.height != context.coordinator.currentSize.size.height {
             context.coordinator.currentSize = adaptiveSize
@@ -121,7 +121,7 @@ private struct BannerAdRepresentable: UIViewRepresentable {
         func configureAndLoadInitialBanner(width containerWidth: CGFloat) {
             guard let bannerView, containerWidth > 0 else { return }
             let width = max(320, containerWidth)
-            currentSize = currentOrientationAnchoredAdaptiveBanner(width: width)
+            currentSize = AdSizeBanner
             bannerView.adSize = currentSize
             loadBanner()
         }
