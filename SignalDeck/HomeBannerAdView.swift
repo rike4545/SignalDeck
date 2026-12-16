@@ -2,7 +2,7 @@
 //  HomeBannerAdView.swift
 //  SignalDeck
 //
-//  Anchored adaptive banner placement for the Home screen.
+//  Fixed 320x50 banner placement for the Home and story detail screens.
 //
 
 import SwiftUI
@@ -26,16 +26,12 @@ struct HomeBannerAdView: View {
     }
 
     private var banner: some View {
-        // Sized from its container, not the screen, so it follows the inner
-        // and outer displays (and folding) on iPhone Duo, Split View and
-        // iPhone Mirroring.
-        GeometryReader { proxy in
-            BannerAdRepresentable(
-                adUnitID: AdMobManager.bannerUnitID,
-                loadState: loadState,
-                width: proxy.size.width
-            )
-        }
+        // Reserves height only once an ad has loaded, so an empty slot takes
+        // no space.
+        BannerAdRepresentable(
+            adUnitID: AdMobManager.bannerUnitID,
+            loadState: loadState
+        )
         .frame(maxWidth: .infinity)
         .frame(height: max(1, loadState.currentHeight))
         .clipped()
@@ -50,8 +46,6 @@ private final class BannerLoadState: ObservableObject {
 private struct BannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
     let loadState: BannerLoadState
-    /// Width of the container the banner sits in.
-    let width: CGFloat
 
     func makeCoordinator() -> Coordinator {
         Coordinator(loadState: loadState)
@@ -75,7 +69,7 @@ private struct BannerAdRepresentable: UIViewRepresentable {
         ])
 
         context.coordinator.bannerView = banner
-        context.coordinator.configureAndLoadInitialBanner(width: width)
+        context.coordinator.configureAndLoadInitialBanner()
         return container
     }
 
@@ -88,14 +82,12 @@ private struct BannerAdRepresentable: UIViewRepresentable {
 
         banner.rootViewController = uiView.window?.rootViewController ?? UIApplication.shared.topViewController
 
-        let availableWidth = width
-        guard availableWidth > 0 else { return }
-
-        let adaptiveSize = AdSizeBanner
-        if adaptiveSize.size.width != context.coordinator.currentSize.size.width ||
-            adaptiveSize.size.height != context.coordinator.currentSize.size.height {
-            context.coordinator.currentSize = adaptiveSize
-            banner.adSize = adaptiveSize
+        // The standard banner is always 320x50, so the size only needs to be
+        // applied once; reload only if it changes.
+        let bannerSize = AdSizeBanner
+        if bannerSize.size != context.coordinator.currentSize.size {
+            context.coordinator.currentSize = bannerSize
+            banner.adSize = bannerSize
             context.coordinator.loadBanner()
         }
     }
@@ -118,9 +110,8 @@ private struct BannerAdRepresentable: UIViewRepresentable {
             logger.debug("Banner load requested.")
         }
 
-        func configureAndLoadInitialBanner(width containerWidth: CGFloat) {
-            guard let bannerView, containerWidth > 0 else { return }
-            let width = max(320, containerWidth)
+        func configureAndLoadInitialBanner() {
+            guard let bannerView else { return }
             currentSize = AdSizeBanner
             bannerView.adSize = currentSize
             loadBanner()

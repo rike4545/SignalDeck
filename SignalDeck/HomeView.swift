@@ -509,6 +509,7 @@ struct HomeView: View {
                     Label("Add Source", systemImage: "plus")
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.small)
 
                 NavigationLink {
                     SourcesView()
@@ -516,6 +517,7 @@ struct HomeView: View {
                     Label("Manage", systemImage: "tray.full")
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.small)
             }
         }
         .padding(14)
@@ -541,6 +543,7 @@ struct HomeView: View {
                     else { Label("Refresh", systemImage: "arrow.clockwise") }
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.small)
                 .disabled(store.isRefreshing || enabledSourcesCount == 0)
             }
 
