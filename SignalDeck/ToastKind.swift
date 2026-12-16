@@ -40,6 +40,12 @@ final class SignalDeckStore: ObservableObject {
     @Published var priorityKeywordsRaw: String = ""
     @Published var mutedKeywordsRaw: String = ""
 
+    /// Muted stories are removed from Home instead of only ranked lower.
+    @Published var hideMuted: Bool = false
+    @Published var timeWindow: TimeWindow = .anyTime
+    /// Sources whose stories are hidden from Home. Stored per device.
+    @Published var hiddenSourceIDs: Set<UUID> = []
+
     @Published var toast: ToastMessage?
     @Published var isRefreshing: Bool = false
     @Published var lastRefreshAt: Date? = nil
@@ -79,6 +85,11 @@ final class SignalDeckStore: ObservableObject {
         self.savedOnly = d.bool(forKey: "sd_saved_only")
         self.priorityKeywordsRaw = d.string(forKey: "sd_priority_keywords") ?? ""
         self.mutedKeywordsRaw = d.string(forKey: "sd_muted_keywords") ?? ""
+        self.hideMuted = d.bool(forKey: "sd_hide_muted")
+        self.timeWindow = TimeWindow(rawValue: d.string(forKey: "sd_time_window") ?? "") ?? .anyTime
+        self.hiddenSourceIDs = Set(
+            (d.stringArray(forKey: "sd_hidden_source_ids") ?? []).compactMap { UUID(uuidString: $0) }
+        )
 
         $scope.dropFirst().sink { d.set($0.rawValue, forKey: "sd_home_scope") }.store(in: &cancellables)
         $enableNationalSlice.dropFirst().sink { d.set($0, forKey: "sd_enable_national_slice") }.store(in: &cancellables)
@@ -86,6 +97,11 @@ final class SignalDeckStore: ObservableObject {
         $savedOnly.dropFirst().sink { d.set($0, forKey: "sd_saved_only") }.store(in: &cancellables)
         $priorityKeywordsRaw.dropFirst().sink { d.set($0, forKey: "sd_priority_keywords") }.store(in: &cancellables)
         $mutedKeywordsRaw.dropFirst().sink { d.set($0, forKey: "sd_muted_keywords") }.store(in: &cancellables)
+        $hideMuted.dropFirst().sink { d.set($0, forKey: "sd_hide_muted") }.store(in: &cancellables)
+        $timeWindow.dropFirst().sink { d.set($0.rawValue, forKey: "sd_time_window") }.store(in: &cancellables)
+        $hiddenSourceIDs.dropFirst().sink { ids in
+            d.set(ids.map(\.uuidString).sorted(), forKey: "sd_hidden_source_ids")
+        }.store(in: &cancellables)
     }
 
     func showToast(_ kind: ToastKind, _ text: String) {
@@ -117,6 +133,13 @@ final class SignalDeckStore: ObservableObject {
         UserDefaults.standard.set(data, forKey: healthKey)
     }
 
+    /// Forgets a deleted source's health so the stored record does not pile up.
+    func removeHealth(for sourceID: UUID) {
+        var all = loadHealth()
+        guard all.removeValue(forKey: sourceID.uuidString) != nil else { return }
+        saveHealth(all)
+    }
+
     func priorityKeywords() -> [String] {
         priorityKeywordsRaw
             .split(separator: ",")
@@ -131,15 +154,26 @@ final class SignalDeckStore: ObservableObject {
             .filter { !$0.isEmpty }
     }
 
+    /// Lowercased title and summary: the text keyword matching and search look at.
+    static func searchableText(_ h: Headline) -> String {
+        (h.title + " " + (h.summary ?? "")).lowercased()
+    }
+
+    /// Muted keywords that appear in a story. Empty when the story is not muted.
+    func mutedMatches(_ h: Headline, muted: [String]) -> [String] {
+        let text = Self.searchableText(h)
+        return muted.filter { text.contains($0) }
+    }
+
     func score(_ h: Headline) -> Double {
         let date = h.publishedAt ?? h.fetchedAt
         let age = Date().timeIntervalSince(date)
         let hours = max(0, age / 3600.0)
         var s = 100.0 - min(96.0, hours)
 
-        let titleLower = h.title.lowercased()
-        for kw in priorityKeywords() { if titleLower.contains(kw) { s += 25.0 } }
-        for kw in mutedKeywords() { if titleLower.contains(kw) { s -= 40.0 } }
+        let text = Self.searchableText(h)
+        for kw in priorityKeywords() { if text.contains(kw) { s += 25.0 } }
+        for kw in mutedKeywords() { if text.contains(kw) { s -= 40.0 } }
 
         if h.isSaved { s += 12.0 }
         if !h.isRead { s += 4.0 }

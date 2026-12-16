@@ -4,6 +4,7 @@
 //
 //  Canonical core types + utilities.
 //  Keep ONLY ONE definition of these in the entire project.
+//  (Text cleaning lives in TextSanitizer.swift.)
 //
 //  Swift 6 • iOS 17+
 //
@@ -85,6 +86,7 @@ enum RegionScope: String, Codable, CaseIterable, Hashable, Identifiable, Sendabl
 
 // MARK: - SourceType
 
+/// How a source's response is read. `json` is a JSON Feed (jsonfeed.org).
 enum SourceType: String, Codable, CaseIterable, Hashable, Identifiable, Sendable {
     case html
     case rss
@@ -98,7 +100,7 @@ enum SourceType: String, Codable, CaseIterable, Hashable, Identifiable, Sendable
         case .html: return "HTML (Scrape)"
         case .rss: return "RSS"
         case .atom: return "Atom"
-        case .json: return "JSON"
+        case .json: return "JSON Feed"
         }
     }
 
@@ -111,7 +113,7 @@ enum SourceType: String, Codable, CaseIterable, Hashable, Identifiable, Sendable
         case .atom:
             return "Standard Atom feed."
         case .json:
-            return "Reserved for future JSON feed support."
+            return "JSON Feed (jsonfeed.org)."
         }
     }
 }
@@ -147,6 +149,23 @@ enum URLTools {
         }
 
         return comps.url?.absoluteString
+    }
+
+    /// The normalized URL when it is http or https, otherwise nil.
+    static func httpURL(_ raw: String) -> String? {
+        guard let normalized = normalize(raw),
+              let scheme = URL(string: normalized)?.scheme?.lowercased(),
+              scheme == "http" || scheme == "https"
+        else { return nil }
+        return normalized
+    }
+
+    /// Resolves a link or image that may be relative against the page it came from.
+    static func absolute(_ href: String, relativeTo base: String) -> String? {
+        let trimmed = href.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        guard let resolved = URL(string: trimmed, relativeTo: URL(string: base))?.absoluteURL else { return nil }
+        return httpURL(resolved.absoluteString)
     }
 
     /// A stable dedupe key for headlines. Removes fragments + common tracking params and sorts remaining query items.
@@ -195,55 +214,5 @@ enum URLTools {
               let host = u.host
         else { return "" }
         return host.replacingOccurrences(of: "www.", with: "").lowercased()
-    }
-}
-
-// MARK: - TextSanitizer
-
-enum TextSanitizer {
-
-    static func cleanTitle(_ raw: String) -> String {
-        collapseWhitespace(decodeHTML(raw))
-    }
-
-    static func cleanBody(_ raw: String?) -> String? {
-        guard let raw else { return nil }
-        let s = collapseWhitespace(decodeHTML(raw))
-        return s.isEmpty ? nil : s
-    }
-
-    static func decodeHTML(_ html: String) -> String {
-        let trimmed = html.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "" }
-
-        #if canImport(UIKit)
-        if let data = trimmed.data(using: .utf8) {
-            let opts: [NSAttributedString.DocumentReadingOptionKey: Any] = [
-                .documentType: NSAttributedString.DocumentType.html,
-                .characterEncoding: String.Encoding.utf8.rawValue
-            ]
-            if let att = try? NSAttributedString(data: data, options: opts, documentAttributes: nil) {
-                return att.string
-            }
-        }
-        #endif
-
-        return stripHTML(trimmed)
-    }
-
-    static func stripHTML(_ s: String) -> String {
-        var out = s
-        while let start = out.range(of: "<"),
-              let end = out.range(of: ">", range: start.lowerBound..<out.endIndex) {
-            out.removeSubrange(start.lowerBound..<out.index(after: end.lowerBound))
-        }
-        return out
-    }
-
-    static func collapseWhitespace(_ s: String) -> String {
-        s
-            .replacingOccurrences(of: "\u{00A0}", with: " ")
-            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

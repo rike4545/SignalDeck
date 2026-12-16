@@ -21,7 +21,7 @@ enum HTMLFallbackParser {
     static func parseListPage(
         data: Data,
         baseURL: URL,
-        source: FeedSource
+        source: FeedSourceRef
     ) -> [ParsedHeadline] {
 
         let baseHost = cleanHost(baseURL.host)

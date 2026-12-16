@@ -2,12 +2,20 @@
 //  ParsedHeadline.swift
 //  SignalDeck
 //
-//  Parsed payload from RSS/Atom/HTML fallback + ingest pipeline.
+//  Plain values produced by the feed parsers. Nothing here depends on SwiftData,
+//  so parsers can run and be tested without a store. Fetching lives in FeedIngestor.swift.
 //
 //  Swift 6 • iOS 17+
 //
 
 import Foundation
+
+/// The parts of a source that parsers need.
+struct FeedSourceRef: Sendable, Hashable {
+    let id: UUID
+    let name: String
+    let defaultRegion: Region
+}
 
 struct ParsedHeadline: Sendable {
     let title: String
@@ -38,149 +46,46 @@ struct SourceHealthUpdate: Sendable {
 struct SourceFetchResult: Sendable {
     let items: [ParsedHeadline]
     let healthUpdate: SourceHealthUpdate
+    /// What the response contained, when it could be told. May differ from the configured type.
+    var detectedType: SourceType? = nil
 }
 
-enum FeedIngestor {
+enum FeedItemBuilder {
 
-    static func fetch(source: FeedSource) async -> SourceFetchResult {
-        let now = Date()
+    /// Builds one story from parsed fields. Returns nil when there is no usable title or web link.
+    static func make(
+        source: FeedSourceRef,
+        title rawTitle: String,
+        link rawLink: String,
+        publishedAt: Date?,
+        summaryHTML: String?,
+        bodyHTML: String? = nil,
+        imageURL rawImage: String? = nil
+    ) -> ParsedHeadline? {
+        let title = TextSanitizer.cleanTitle(rawTitle)
+        guard !title.isEmpty, let link = URLTools.httpURL(rawLink) else { return nil }
 
-        guard let urlString = URLTools.normalize(source.feedURL),
-              let url = URL(string: urlString) else {
-            return SourceFetchResult(
-                items: [],
-                healthUpdate: .init(
-                    sourceID: source.id,
-                    fetchedAt: now,
-                    success: false,
-                    statusCode: nil,
-                    etag: nil,
-                    lastModified: nil,
-                    usedHTMLFallback: false,
-                    errorMessage: "Bad feed URL"
-                )
-            )
-        }
+        // Explicit media first, then the first image inside the item's markup.
+        let imageCandidates: [String?] = [
+            rawImage,
+            TextSanitizer.firstImageURL(inHTML: summaryHTML),
+            TextSanitizer.firstImageURL(inHTML: bodyHTML)
+        ]
+        let image = imageCandidates
+            .compactMap { $0 }
+            .compactMap { URLTools.absolute($0, relativeTo: link) }
+            .first
 
-        do {
-            var req = URLRequest(url: url)
-            req.timeoutInterval = 25
-            req.cachePolicy = .reloadIgnoringLocalCacheData
-
-            if let etag = source.etag { req.setValue(etag, forHTTPHeaderField: "If-None-Match") }
-            if let lm = source.lastModified { req.setValue(lm, forHTTPHeaderField: "If-Modified-Since") }
-
-            let (data, resp) = try await URLSession.shared.data(for: req)
-            guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-
-            // 304: Not modified (still a "success")
-            if http.statusCode == 304 {
-                return SourceFetchResult(
-                    items: [],
-                    healthUpdate: .init(
-                        sourceID: source.id,
-                        fetchedAt: now,
-                        success: true,
-                        statusCode: 304,
-                        etag: source.etag,
-                        lastModified: source.lastModified,
-                        usedHTMLFallback: false,
-                        errorMessage: nil
-                    )
-                )
-            }
-
-            guard http.statusCode < 400 else {
-                return SourceFetchResult(
-                    items: [],
-                    healthUpdate: .init(
-                        sourceID: source.id,
-                        fetchedAt: now,
-                        success: false,
-                        statusCode: http.statusCode,
-                        etag: source.etag,
-                        lastModified: source.lastModified,
-                        usedHTMLFallback: false,
-                        errorMessage: httpErrorMessage(statusCode: http.statusCode)
-                    )
-                )
-            }
-
-            let newETag = http.value(forHTTPHeaderField: "ETag")
-            let newLM = http.value(forHTTPHeaderField: "Last-Modified")
-
-            var parsed: [ParsedHeadline] = []
-            var usedHTMLFallback = false
-
-            switch source.type {
-            case .rss:
-                parsed = RSSAtomParsers.parseRSS(data: data, source: source)
-            case .atom:
-                parsed = RSSAtomParsers.parseAtom(data: data, source: source)
-            case .html:
-                usedHTMLFallback = true
-                parsed = HTMLFallbackParser.parseListPage(
-                    data: data,
-                    baseURL: URL(string: URLTools.normalize(source.homepageURL) ?? source.homepageURL) ?? url,
-                    source: source
-                )
-            case .json:
-                parsed = []
-            }
-
-            // Sniff upgrade: html feeds that are really rss/atom
-            if parsed.isEmpty, source.type == .html {
-                let sniff = String(data: data.prefix(4096), encoding: .utf8)?.lowercased() ?? ""
-                if sniff.contains("<rss") {
-                    usedHTMLFallback = false
-                    parsed = RSSAtomParsers.parseRSS(data: data, source: source)
-                } else if sniff.contains("<feed") && sniff.contains("atom") {
-                    usedHTMLFallback = false
-                    parsed = RSSAtomParsers.parseAtom(data: data, source: source)
-                }
-            }
-
-            return SourceFetchResult(
-                items: parsed,
-                healthUpdate: .init(
-                    sourceID: source.id,
-                    fetchedAt: now,
-                    success: true,
-                    statusCode: http.statusCode,
-                    etag: newETag ?? source.etag,
-                    lastModified: newLM ?? source.lastModified,
-                    usedHTMLFallback: usedHTMLFallback,
-                    errorMessage: nil
-                )
-            )
-
-        } catch {
-            return SourceFetchResult(
-                items: [],
-                healthUpdate: .init(
-                    sourceID: source.id,
-                    fetchedAt: now,
-                    success: false,
-                    statusCode: nil,
-                    etag: source.etag,
-                    lastModified: source.lastModified,
-                    usedHTMLFallback: false,
-                    errorMessage: error.localizedDescription
-                )
-            )
-        }
-    }
-
-    private static func httpErrorMessage(statusCode: Int) -> String {
-        switch statusCode {
-        case 403:
-            return "HTTP 403 Forbidden: Access blocked by source (bot protection/auth/paywall)."
-        case 404:
-            return "HTTP 404 Not Found: Feed URL is missing or moved."
-        case 410:
-            return "HTTP 410 Gone: Feed was removed by publisher."
-        default:
-            return "HTTP \(statusCode)"
-        }
+        return ParsedHeadline(
+            title: title,
+            url: link,
+            domain: URLTools.domain(from: link),
+            publishedAt: publishedAt,
+            sourceID: source.id,
+            sourceName: source.name,
+            sourceDefaultRegion: source.defaultRegion,
+            summary: TextSanitizer.summary(from: summaryHTML, title: title),
+            imageURL: image
+        )
     }
 }

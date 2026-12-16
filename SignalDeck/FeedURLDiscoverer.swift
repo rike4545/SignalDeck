@@ -2,19 +2,25 @@
 //  FeedURLDiscoverer.swift
 //  SignalDeck
 //
-//  Discovers RSS/Atom/HTML feed candidates from a homepage.
+//  Discovers RSS/Atom/JSON Feed candidates from a homepage or feed URL.
 //
-//  Improvements:
-//  - HTTPS-first normalization (ATS-safe)
-//  - resolve() upgrades absolute http links to https
-//  - validate/fetch helpers always try https variants
+//  - A URL that is already a feed is returned as the only candidate.
+//  - Feeds linked from the page's <link rel="alternate"> tags are kept as declared.
+//  - Guessed paths (/feed, /rss.xml, ...) are kept only when they verify as a feed.
+//  - HTTPS-first: http links are upgraded before any request.
 //
 //  Swift 6 • iOS 17+
 //
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 enum FeedURLDiscoverer {
+
+    /// How many candidates are fetched to verify them. Keeps discovery quick.
+    private static let maxVerifications = 10
 
     static func discoverBestCandidate(homepageURL: String) async -> DiscoveredFeedCandidate? {
         let candidates = await discoverCandidates(homepageURL: homepageURL)
@@ -28,88 +34,64 @@ enum FeedURLDiscoverer {
         }
 
         let home = secureURL(rawHome)
+        let baseHost = (home.host ?? "").replacingOccurrences(of: "www.", with: "")
 
+        // 1) The URL may already be a feed. If so, that is the answer.
+        let page = await fetchData(url: home)
+        if let page, let detected = FeedFormatDetector.detect(page), detected != .html {
+            return [
+                DiscoveredFeedCandidate(
+                    feedURL: home.absoluteString,
+                    type: detected,
+                    confidence: 0.99,
+                    title: baseHost,
+                    notes: "Entered URL is a feed (\(detected.displayName))"
+                )
+            ]
+        }
+
+        // 2) Feeds the page declares in its <head>.
         var candidates: [DiscoveredFeedCandidate] = []
-
-        // 1) HTML <link rel="alternate"...> discovery
-        if let html = await fetchText(url: home) {
+        if let page, let html = decodeText(page) {
             candidates.append(contentsOf: parseLinkAlternates(html: html, baseURL: home))
         }
 
-        // 2) Heuristic: common feed paths
+        // 3) Guessed common paths.
         candidates.append(contentsOf: commonGuesses(for: home))
 
-        // 3) Deduplicate
-        candidates = dedupe(candidates)
+        // 4) Deduplicate and sort best-first.
+        candidates = dedupe(candidates).sorted { $0.confidence > $1.confidence }
 
-        // 4) Sort best-first
-        candidates.sort { $0.confidence > $1.confidence }
-
-        // 5) Light validation pass (promotes true XML feeds)
-        if !candidates.isEmpty {
-            var validated: [DiscoveredFeedCandidate] = []
-            validated.reserveCapacity(candidates.count)
-
-            for c in candidates.prefix(10) { // keep it light
-                if let v = await validateCandidate(c) {
-                    validated.append(v)
-                } else {
-                    validated.append(c)
-                }
+        // 5) Verify. Keep candidates that parse as a feed, plus links the site declares.
+        var kept: [DiscoveredFeedCandidate] = []
+        for (index, candidate) in candidates.enumerated() {
+            if index < maxVerifications, let verified = await validateCandidate(candidate) {
+                kept.append(verified)
+            } else if candidate.isDeclaredBySite {
+                kept.append(candidate)
             }
-
-            validated.sort { $0.confidence > $1.confidence }
-            return validated
         }
-
-        return candidates
+        return kept.sorted { $0.confidence > $1.confidence }
     }
 
     // MARK: - Validation
 
+    /// Fetches a candidate and returns it with its real type, or nil if it is not a feed.
     private static func validateCandidate(_ c: DiscoveredFeedCandidate) async -> DiscoveredFeedCandidate? {
         guard let feedURL = URLTools.normalize(c.feedURL),
               let raw = URL(string: feedURL) else { return nil }
 
-        let url = secureURL(raw)
+        guard let data = await fetchData(url: secureURL(raw)),
+              let detected = FeedFormatDetector.detect(data),
+              detected != .html
+        else { return nil }
 
-        do {
-            var req = URLRequest(url: url)
-            req.timeoutInterval = 15
-            req.cachePolicy = .reloadIgnoringLocalCacheData
-
-            let (data, resp) = try await URLSession.shared.data(for: req)
-            guard let http = resp as? HTTPURLResponse, http.statusCode < 400 else { return nil }
-
-            let sniff = String(data: data.prefix(4096), encoding: .utf8)?.lowercased() ?? ""
-            var updated = c
-            updated.feedURL = url.absoluteString
-
-            if sniff.contains("<rss") {
-                updated.type = .rss
-                updated.confidence = max(updated.confidence, 0.95)
-                updated.notes = joinNotes(updated.notes, "Validated as RSS")
-                return updated
-            }
-
-            if sniff.contains("<feed") && sniff.contains("atom") {
-                updated.type = .atom
-                updated.confidence = max(updated.confidence, 0.95)
-                updated.notes = joinNotes(updated.notes, "Validated as Atom")
-                return updated
-            }
-
-            // Some feeds start with xml declaration only; if it looks like XML, keep candidate but mildly bump.
-            if sniff.contains("<?xml") {
-                updated.confidence = max(updated.confidence, 0.90)
-                updated.notes = joinNotes(updated.notes, "Looks like XML")
-                return updated
-            }
-
-            return nil
-        } catch {
-            return nil
-        }
+        var updated = c
+        updated.feedURL = secureURL(raw).absoluteString
+        updated.type = detected
+        updated.confidence = max(c.confidence, 0.95)
+        updated.notes = joinNotes(c.notes, "Verified \(detected.displayName)")
+        return updated
     }
 
     private static func joinNotes(_ a: String?, _ b: String) -> String {
@@ -132,15 +114,19 @@ enum FeedURLDiscoverer {
 
         for m in matches {
             let tag = ns.substring(with: m.range)
+            let typeAttr = (extractAttr("type", fromTag: tag) ?? "").lowercased()
+
+            // Only feed-ish link tags; skip alternate language or stylesheet links.
+            guard typeAttr.contains("rss") || typeAttr.contains("atom") || typeAttr.contains("json") else { continue }
+
             guard let href = extractAttr("href", fromTag: tag),
                   let abs = resolve(href: href, baseURL: baseURL) else { continue }
 
-            let typeAttr = (extractAttr("type", fromTag: tag) ?? "").lowercased()
             let inferred: SourceType = {
-                if let guessed = guessType(from: abs) { return guessed }
+                if typeAttr.contains("json") { return .json }
                 if typeAttr.contains("atom") { return .atom }
                 if typeAttr.contains("rss") { return .rss }
-                return .rss
+                return guessType(from: abs) ?? .rss
             }()
 
             let title = extractAttr("title", fromTag: tag) ?? baseHost
@@ -151,7 +137,8 @@ enum FeedURLDiscoverer {
                     type: inferred,
                     confidence: 0.92,
                     title: title.isEmpty ? baseHost : title,
-                    notes: "HTML link rel=alternate"
+                    notes: "HTML link rel=alternate",
+                    isDeclaredBySite: true
                 )
             )
         }
@@ -170,20 +157,22 @@ enum FeedURLDiscoverer {
 
     // MARK: - Network
 
-    private static func fetchText(url: URL) async -> String? {
-        let secure = secureURL(url)
-
+    private static func fetchData(url: URL) async -> Data? {
         do {
-            var req = URLRequest(url: secure)
+            var req = URLRequest(url: secureURL(url))
             req.timeoutInterval = 15
             req.cachePolicy = .reloadIgnoringLocalCacheData
 
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard let http = resp as? HTTPURLResponse, http.statusCode < 400 else { return nil }
-            return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
+            return data
         } catch {
             return nil
         }
+    }
+
+    private static func decodeText(_ data: Data) -> String? {
+        String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1)
     }
 
     // MARK: - Helpers
@@ -228,6 +217,7 @@ enum FeedURLDiscoverer {
         let s = urlString.lowercased()
         if s.contains("atom") { return .atom }
         if s.contains("rss") { return .rss }
+        if s.hasSuffix(".json") { return .json }
         return nil
     }
 
@@ -243,6 +233,7 @@ enum FeedURLDiscoverer {
             ("/atom.xml", .atom, 0.78, "Common /atom.xml"),
             ("/index.xml", .rss, 0.75, "Common /index.xml"),
             ("/feed.xml", .rss, 0.75, "Common /feed.xml"),
+            ("/feed.json", .json, 0.74, "Common /feed.json"),
             ("/feeds/posts/default?alt=rss", .rss, 0.76, "Blogger RSS"),
             ("/feeds/posts/default?alt=atom", .atom, 0.76, "Blogger Atom")
         ]

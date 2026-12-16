@@ -265,9 +265,21 @@ struct AddSourceWizardView: View {
                     }
 
                     if ok {
+                        if let detected = testResult.detectedType {
+                            Text("Format: \(detected.displayName)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
                         Text("\(testResult.items.count) headline(s) parsed.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+
+                        if testResult.items.isEmpty {
+                            Text("The feed loaded but had no items with a title and link. Check that this is the feed you meant.")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
 
                         ForEach(testResult.items.prefix(5), id: \.url) { item in
                             VStack(alignment: .leading, spacing: 4) {
@@ -334,6 +346,8 @@ struct AddSourceWizardView: View {
         self.name = candidate.title.isEmpty ? "New Source" : candidate.title
         self.feedURL = candidate.feedURL
         self.type = candidate.type
+        testResult = nil
+        testError = nil
 
         // Keep homepageURL as-is if user entered it; otherwise infer from feed URL.
         if homepageURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -396,6 +410,9 @@ struct AddSourceWizardView: View {
                 self.testResult = res
                 if !res.healthUpdate.success {
                     self.testError = res.healthUpdate.errorMessage ?? "Fetch failed."
+                } else if let detected = res.detectedType, detected != self.type {
+                    // The content says what it is, so follow it rather than the URL guess.
+                    self.type = detected
                 }
             }
         }
@@ -442,10 +459,11 @@ struct AddSourceWizardView: View {
         return normalized.lowercased()
     }
 
+    /// A guess from the URL only. "Test feed" checks the content and corrects it.
     private func inferredType(from urlString: String) -> SourceType {
         let lower = urlString.lowercased()
+        if lower.hasSuffix(".json") { return .json }
         if lower.contains("atom") { return .atom }
-        if lower.contains(".json") || lower.contains("/json") { return .json }
         return .rss
     }
 

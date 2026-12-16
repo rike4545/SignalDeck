@@ -277,6 +277,13 @@ struct HomeView: View {
 
     // MARK: - Derived data
 
+    private var filtersActive: Bool {
+        store.unreadOnly || store.savedOnly || store.hideMuted
+            || store.timeWindow != .anyTime
+            || !store.hiddenSourceIDs.isEmpty
+            || !debouncedSearch.isEmpty
+    }
+
     private var stacksComputeKey: String {
         let q = debouncedSearch.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return [
@@ -284,6 +291,11 @@ struct HomeView: View {
             enableNationalSlicePref ? "N1" : "N0",
             store.unreadOnly ? "U1" : "U0",
             store.savedOnly ? "S1" : "S0",
+            store.timeWindow.rawValue,
+            store.hideMuted ? "M1" : "M0",
+            store.hiddenSourceIDs.map(\.uuidString).sorted().joined(separator: ","),
+            store.priorityKeywordsRaw,
+            store.mutedKeywordsRaw,
             q,
             String(allHeadlines.count),
             String(recomputeNonce)
@@ -331,6 +343,24 @@ struct HomeView: View {
             case .all:
                 if !enableNationalSlicePref { return h.sourceRegion != .national }
                 return true
+            }
+        }
+
+        // Time window (publish time, falling back to fetch time)
+        if let cutoff = store.timeWindow.cutoff(relativeTo: Date()) {
+            rows = rows.filter { $0.sortTimestamp >= cutoff }
+        }
+
+        // Sources the reader has hidden
+        if !store.hiddenSourceIDs.isEmpty {
+            rows = rows.filter { !store.hiddenSourceIDs.contains($0.sourceID) }
+        }
+
+        // Muted keywords remove the story when "Hide muted stories" is on
+        if store.hideMuted {
+            let muted = store.mutedKeywords()
+            if !muted.isEmpty {
+                rows = rows.filter { store.mutedMatches($0, muted: muted).isEmpty }
             }
         }
 
@@ -471,6 +501,12 @@ struct HomeView: View {
                     systemImage: "tray.slash",
                     description: Text("Enable at least one source to fetch headlines.")
                 )
+            } else if filtersActive {
+                ContentUnavailableView(
+                    "Nothing matches your filters",
+                    systemImage: "line.3.horizontal.decrease.circle",
+                    description: Text("Clear filters or show hidden sources to see more stories.")
+                )
             } else {
                 ContentUnavailableView(
                     "No headlines yet",
@@ -560,6 +596,28 @@ struct HomeView: View {
                         bumpRecompute()
                     }
 
+                    if store.timeWindow != .anyTime {
+                        FilterChip(
+                            label: store.timeWindow.title,
+                            isOn: true,
+                            systemImage: "clock"
+                        ) {
+                            store.timeWindow = .anyTime
+                            bumpRecompute()
+                        }
+                    }
+
+                    if !store.hiddenSourceIDs.isEmpty {
+                        FilterChip(
+                            label: "\(store.hiddenSourceIDs.count) source(s) hidden",
+                            isOn: true,
+                            systemImage: "eye.slash"
+                        ) {
+                            store.hiddenSourceIDs.removeAll()
+                            bumpRecompute()
+                        }
+                    }
+
                     if !debouncedSearch.isEmpty {
                         FilterChip(
                             label: "Search: \(debouncedSearch)",
@@ -575,6 +633,9 @@ struct HomeView: View {
                     Button {
                         store.unreadOnly = false
                         store.savedOnly = false
+                        store.hideMuted = false
+                        store.timeWindow = .anyTime
+                        store.hiddenSourceIDs.removeAll()
                         store.searchText = ""
                         debouncedSearch = ""
                         bumpRecompute()
@@ -853,6 +914,8 @@ private struct FilterSheet: View {
     @EnvironmentObject private var store: SignalDeckStore
     @Environment(\.dismiss) private var dismiss
 
+    @Query(sort: \FeedSource.name, order: .forward) private var allSources: [FeedSource]
+
     @Binding var enableNationalSlice: Bool
     @Binding var priorityKeywords: String
     @Binding var mutedKeywords: String
@@ -861,6 +924,11 @@ private struct FilterSheet: View {
         NavigationStack {
             Form {
                 Section("Feed") {
+                    Picker("Published", selection: $store.timeWindow) {
+                        ForEach(TimeWindow.allCases) { window in
+                            Text(window.title).tag(window)
+                        }
+                    }
                     Toggle("Unread only", isOn: $store.unreadOnly)
                     Toggle("Saved only", isOn: $store.savedOnly)
                 }
@@ -878,9 +946,26 @@ private struct FilterSheet: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
 
-                    Text("Tip: Use short phrases. Example: tesla, riverhead, zoning, metrorail")
+                    Toggle("Hide muted stories", isOn: $store.hideMuted)
+
+                    Text("Tip: Use short phrases. Example: tesla, riverhead, zoning, metrorail. Muted stories are ranked lower unless you hide them.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                }
+
+                Section {
+                    Button("Show all sources") {
+                        store.hiddenSourceIDs.removeAll()
+                    }
+                    .disabled(store.hiddenSourceIDs.isEmpty)
+
+                    ForEach(allSources) { source in
+                        Toggle(source.name, isOn: sourceVisibility(source.id))
+                    }
+                } header: {
+                    Text("Sources")
+                } footer: {
+                    Text("Hidden sources stay in SignalDeck and keep refreshing. They are only left out of Home.")
                 }
             }
             .navigationTitle("Filters")
@@ -899,6 +984,19 @@ private struct FilterSheet: View {
             .onChange(of: priorityKeywords) { _, newValue in store.priorityKeywordsRaw = newValue }
             .onChange(of: mutedKeywords) { _, newValue in store.mutedKeywordsRaw = newValue }
         }
+    }
+
+    private func sourceVisibility(_ id: UUID) -> Binding<Bool> {
+        Binding(
+            get: { !store.hiddenSourceIDs.contains(id) },
+            set: { visible in
+                if visible {
+                    store.hiddenSourceIDs.remove(id)
+                } else {
+                    store.hiddenSourceIDs.insert(id)
+                }
+            }
+        )
     }
 }
 

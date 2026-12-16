@@ -23,6 +23,10 @@ struct DiscoveredFeedCandidate: Identifiable, Hashable {
     /// Optional details for UI/debug
     var notes: String?
 
+    /// True when the site's own HTML links to this feed. Such links are kept even if
+    /// they could not be re-fetched during discovery. Guessed paths are not.
+    var isDeclaredBySite: Bool = false
+
     // Compatibility helpers (in case older UI expects these names)
     var url: String { feedURL }
 }

@@ -45,14 +45,12 @@ enum BackgroundRefresh {
     }
 
     private static func runRefreshPipeline() async -> Bool {
-        do {
-            let container = try ModelContainer(for: FeedSource.self, Headline.self)
-            let context = ModelContext(container)
-            let store = SignalDeckStore()
-            await store.refreshAll(context: context)
-            return true
-        } catch {
-            return false
-        }
+        // The same store file the app uses. openStore() never quarantines, so a
+        // background launch cannot move files out from under the app.
+        guard let container = try? SignalDeckStorage.openStore() else { return false }
+        let context = ModelContext(container)
+        let store = SignalDeckStore()
+        await store.refreshAll(context: context)
+        return true
     }
 }

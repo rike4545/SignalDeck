@@ -351,6 +351,7 @@ struct CoverageView: View {
             for h in toDelete { modelContext.delete(h) }
         }
 
+        store.removeHealth(for: src.id)
         modelContext.delete(src)
         try? modelContext.save()
         store.showToast(.success, deleteHeadlines ? "Source + headlines deleted." : "Source deleted.")
