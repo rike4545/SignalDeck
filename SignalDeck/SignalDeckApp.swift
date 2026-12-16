@@ -63,12 +63,19 @@ struct SignalDeckApp: App {
         let feed: String
         let type: SourceType
         let regionRaw: String
+        /// Publisher presets were added in a later release. Installs that
+        /// already have sources get only these, once.
+        var isPublisher: Bool = false
     }
+
+    private static let publisherSeedKey = "sd_seeded_publishers_v1"
 
     private func seedPresetsIfEmpty() async {
         let ctx = ModelContext(container)
         let count = (try? ctx.fetchCount(FetchDescriptor<FeedSource>())) ?? 0
-        guard count == 0 else { return }
+        let seedAll = count == 0
+        let seedPublishers = !UserDefaults.standard.bool(forKey: Self.publisherSeedKey)
+        guard seedAll || seedPublishers else { return }
 
         // Small, reliable starter set (all HTTPS feeds) to reduce “HTML list page” fragility.
         // (Feed URLs are commonly published by the sites. See citations in chat around this section.)
@@ -119,6 +126,41 @@ struct SignalDeckApp: App {
                 feed: "https://www.theguardian.com/us-news/rss",
                 type: .rss,
                 regionRaw: "national"
+            ),
+
+            // Publishers. Their feeds are published by the sites; paywalled
+            // articles open in the reader as the publisher serves them.
+            .init(
+                name: "The New York Times (Top Stories)",
+                homepage: "https://www.nytimes.com",
+                feed: "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+                type: .rss,
+                regionRaw: "national",
+                isPublisher: true
+            ),
+            .init(
+                name: "Bloomberg (Markets)",
+                homepage: "https://www.bloomberg.com/markets",
+                feed: "https://www.bloomberg.com/feeds/markets/news.rss",
+                type: .rss,
+                regionRaw: "national",
+                isPublisher: true
+            ),
+            .init(
+                name: "Newsday (Most Recent)",
+                homepage: "https://www.newsday.com",
+                feed: "https://www.newsday.com/api/rss/recent",
+                type: .atom,
+                regionRaw: "longIsland",
+                isPublisher: true
+            ),
+            .init(
+                name: "Hartford Courant",
+                homepage: "https://www.courant.com",
+                feed: "https://www.courant.com/feed/",
+                type: .rss,
+                regionRaw: "ct",
+                isPublisher: true
             )
         ]
 
@@ -128,7 +170,7 @@ struct SignalDeckApp: App {
         )
 
         var added = 0
-        for p in presets {
+        for p in presets where seedAll || p.isPublisher {
             guard let normalizedFeed = URLTools.normalize(p.feed)?.lowercased() else { continue }
             if existing.contains(normalizedFeed) { continue }
 
@@ -147,6 +189,7 @@ struct SignalDeckApp: App {
         }
 
         try? ctx.save()
+        UserDefaults.standard.set(true, forKey: Self.publisherSeedKey)
         if added > 0 {
             store.showToast(.success, "Seeded \(added) preset source(s).")
         }

@@ -21,6 +21,9 @@ extension FeedSource {
 }
 
 enum FeedIngestor {
+    /// Newest items kept from one feed on each refresh.
+    static let maxItemsPerFeed = 150
+
 
     static func fetch(source: FeedSource) async -> SourceFetchResult {
         let now = Date()
@@ -107,8 +110,12 @@ enum FeedIngestor {
             let newETag = http.value(forHTTPHeaderField: "ETag")
             let newLM = http.value(forHTTPHeaderField: "Last-Modified")
 
+            // Large publisher feeds (Newsday's runs past 1,400 items) would flood
+            // the store on every refresh. Feeds list newest first, so keep the top.
+            let capped = Array(items.prefix(FeedIngestor.maxItemsPerFeed))
+
             return SourceFetchResult(
-                items: items,
+                items: capped,
                 healthUpdate: .init(
                     sourceID: source.id,
                     fetchedAt: now,
