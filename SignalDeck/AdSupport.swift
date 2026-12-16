@@ -189,7 +189,7 @@ struct SupportDevelopmentSheet: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: prompt == .declinedConsent ? "hand.raised.fill" : "heart.fill")
-                .font(.system(size: 44))
+                .font(.largeTitle)
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
 

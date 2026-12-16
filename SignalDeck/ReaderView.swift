@@ -245,7 +245,7 @@ struct ReaderView: View {
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
                         .foregroundStyle(.secondary)
                 }
 
@@ -254,7 +254,7 @@ struct ReaderView: View {
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
                         .foregroundStyle(.secondary)
                 }
 
@@ -264,7 +264,7 @@ struct ReaderView: View {
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
                         .foregroundStyle(.secondary)
                 }
             }

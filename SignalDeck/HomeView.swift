@@ -50,12 +50,6 @@ struct HomeView: View {
     // Local mutation token so stack list updates immediately when user marks read/saved
     @State private var recomputeNonce: Int = 0
 
-    private static let rtf: RelativeDateTimeFormatter = {
-        let f = RelativeDateTimeFormatter()
-        f.unitsStyle = .short
-        return f
-    }()
-
     var body: some View {
         NavigationStack {
             List {
@@ -408,13 +402,6 @@ struct HomeView: View {
         allHeadlines.reduce(into: 0) { $0 += $1.isSaved ? 1 : 0 }
     }
 
-    private var lastRefreshText: String {
-        if let last = store.lastRefreshAt {
-            return Self.rtf.localizedString(for: last, relativeTo: Date())
-        }
-        return "—"
-    }
-
     private func dedupe(_ rows: [Headline]) -> [Headline] {
         var seenURL = Set<String>()
         var seenTitleDomain = Set<String>()
@@ -532,7 +519,7 @@ struct HomeView: View {
             }
         }
         .padding(14)
-        .background(.ultraThinMaterial)
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
@@ -557,13 +544,6 @@ struct HomeView: View {
                 .disabled(store.isRefreshing || enabledSourcesCount == 0)
             }
 
-            HStack(spacing: 12) {
-                StatPill(label: "Sources", value: "\(enabledSourcesCount)")
-                StatPill(label: "Unread", value: "\(unreadCount)")
-                StatPill(label: "Saved", value: "\(savedCount)")
-                StatPill(label: "Last", value: lastRefreshText)
-            }
-
             if let summary = store.lastRefreshSummary {
                 Text(summary)
                     .font(.caption)
@@ -579,7 +559,7 @@ struct HomeView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     FilterChip(
-                        label: "Unread",
+                        label: "Unread · \(unreadCount)",
                         isOn: store.unreadOnly,
                         systemImage: "circle.fill"
                     ) {
@@ -588,7 +568,7 @@ struct HomeView: View {
                     }
 
                     FilterChip(
-                        label: "Saved",
+                        label: "Saved · \(savedCount)",
                         isOn: store.savedOnly,
                         systemImage: "bookmark.fill"
                     ) {
@@ -648,13 +628,7 @@ struct HomeView: View {
             }
         }
         .padding(14)
-        .background(
-            LinearGradient(
-                colors: [Color.orange.opacity(0.12), Color.orange.opacity(0.04)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
@@ -742,7 +716,9 @@ private struct StackCard: View {
 
                         HStack(spacing: 8) {
                             Chip(stack.regionLabel)
-                            Chip("\(stack.uniqueSources.count) sources")
+                            if stack.uniqueSources.count > 1 {
+                                Chip("\(stack.uniqueSources.count) sources")
+                            }
                             if let r = stack.reasonTag { Chip(r) }
                             Spacer()
                         }
@@ -794,7 +770,7 @@ private struct StackCard: View {
             }
         }
         .padding(14)
-        .background(.ultraThinMaterial)
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(action: onToggleSaveTop) {
@@ -822,24 +798,6 @@ private struct StackCard: View {
                 .clipShape(Capsule())
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-private struct StatPill: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.callout.weight(.semibold))
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
