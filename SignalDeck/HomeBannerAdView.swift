@@ -2,128 +2,96 @@
 //  HomeBannerAdView.swift
 //  SignalDeck
 //
-//  Fixed 320x50 banner placement for the Home and story detail screens.
+//  Fixed 320x50 banner for the Home and story detail screens.
 //
 
 import SwiftUI
 
 #if canImport(GoogleMobileAds) && canImport(UIKit)
-import Combine
 import GoogleMobileAds
 import os.log
 import UIKit
 
 struct HomeBannerAdView: View {
-    @StateObject private var loadState = BannerLoadState()
     private var consent = AdConsentGate.shared
     private var removeAds = RemoveAdsStore.shared
 
     var body: some View {
         // No ad request before consent allows it, and none after Remove Ads.
         if consent.canRequestAds && !removeAds.isAdFree {
-            banner
+            BannerAdRepresentable(adUnitID: AdMobManager.bannerUnitID)
+                // The standard banner is 320x50. Reserve that space up front so
+                // the ad appears in place without the layout jumping.
+                .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
+                .frame(maxWidth: .infinity)
         }
     }
-
-    private var banner: some View {
-        // Reserves height only once an ad has loaded, so an empty slot takes
-        // no space.
-        BannerAdRepresentable(
-            adUnitID: AdMobManager.bannerUnitID,
-            loadState: loadState
-        )
-        .frame(maxWidth: .infinity)
-        .frame(height: max(1, loadState.currentHeight))
-        .clipped()
-        .animation(.easeInOut(duration: 0.2), value: loadState.currentHeight)
-    }
-}
-
-private final class BannerLoadState: ObservableObject {
-    @Published var currentHeight: CGFloat = 0
 }
 
 private struct BannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
-    let loadState: BannerLoadState
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(loadState: loadState)
+        Coordinator()
     }
 
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView(frame: .zero)
-        container.backgroundColor = .clear
-
-        let banner = BannerView()
+    func makeUIView(context: Context) -> BannerView {
+        let banner = BannerView(adSize: AdSizeBanner)
         banner.adUnitID = adUnitID
-        banner.rootViewController = UIApplication.shared.topViewController
         banner.delegate = context.coordinator
-        banner.translatesAutoresizingMaskIntoConstraints = false
-
-        container.addSubview(banner)
-
-        NSLayoutConstraint.activate([
-            banner.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            banner.centerYAnchor.constraint(equalTo: container.centerYAnchor)
-        ])
-
         context.coordinator.bannerView = banner
-        context.coordinator.configureAndLoadInitialBanner()
-        return container
+        return banner
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {
-        guard let banner = context.coordinator.bannerView else { return }
-
+    func updateUIView(_ banner: BannerView, context: Context) {
         if banner.adUnitID != adUnitID {
             banner.adUnitID = adUnitID
         }
-
-        banner.rootViewController = uiView.window?.rootViewController ?? UIApplication.shared.topViewController
-
-        // The standard banner is always 320x50, so the size only needs to be
-        // applied once; reload only if it changes.
-        let bannerSize = AdSizeBanner
-        if bannerSize.size != context.coordinator.currentSize.size {
-            context.coordinator.currentSize = bannerSize
-            banner.adSize = bannerSize
-            context.coordinator.loadBanner()
-        }
+        // Load once the banner is in the window. Later updates only load if
+        // nothing has loaded or a load is not already in flight.
+        context.coordinator.loadIfNeeded()
     }
 
     final class Coordinator: NSObject, BannerViewDelegate {
         private let logger = Logger(subsystem: "Me.SignalDeck", category: "AdMobBanner")
         private var retryWorkItem: DispatchWorkItem?
-        private let loadState: BannerLoadState
+        private var isLoaded = false
+        private var isLoading = false
 
-        var bannerView: BannerView?
-        var currentSize: AdSize = AdSizeInvalid
+        weak var bannerView: BannerView?
 
-        init(loadState: BannerLoadState) {
-            self.loadState = loadState
+        func loadIfNeeded() {
+            guard !isLoaded, !isLoading else { return }
+            loadAd()
         }
 
-        func loadBanner() {
+        func loadAd() {
+            guard let bannerView else { return }
             retryWorkItem?.cancel()
-            bannerView?.load(Request())
+            retryWorkItem = nil
+            // Read the key window's root controller at load time. It can be
+            // missing when the view is first created, and a load without it
+            // fails silently, so wait for the window instead.
+            guard let root = UIApplication.shared.topViewController else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    self?.loadIfNeeded()
+                }
+                return
+            }
+            isLoading = true
+            bannerView.rootViewController = root
+            bannerView.load(Request())
             logger.debug("Banner load requested.")
         }
 
-        func configureAndLoadInitialBanner() {
-            guard let bannerView else { return }
-            currentSize = AdSizeBanner
-            bannerView.adSize = currentSize
-            loadBanner()
-        }
-
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            loadState.currentHeight = max(50, currentSize.size.height)
+            isLoading = false
+            isLoaded = true
             logger.info("Banner ad loaded successfully.")
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            loadState.currentHeight = 0
+            isLoading = false
             logger.error("Banner ad failed to load: \(error.localizedDescription)")
             scheduleRetry()
         }
@@ -134,9 +102,8 @@ private struct BannerAdRepresentable: UIViewRepresentable {
 
         private func scheduleRetry() {
             retryWorkItem?.cancel()
-
             let work = DispatchWorkItem { [weak self] in
-                self?.loadBanner()
+                self?.loadAd()
             }
             retryWorkItem = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 20, execute: work)
