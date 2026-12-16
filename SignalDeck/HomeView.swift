@@ -533,9 +533,11 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("SignalDeck")
                         .font(.system(.title2, design: .serif).weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
                     Text("Your focused news stack")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
                 Spacer()
                 Button { Task { await refresh() } } label: {
@@ -729,6 +731,22 @@ private struct StackCard: View {
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(ArticleAccessibility.label(
+                title: stack.top.title,
+                source: stack.top.sourceName,
+                date: stack.top.publishedAt ?? stack.top.fetchedAt,
+                summary: stack.top.summary
+            ))
+            .accessibilityValue(ArticleAccessibility.state(
+                isRead: stack.top.isRead,
+                isSaved: stack.top.isSaved
+            ))
+            .accessibilityHint(isExpanded ? "Hides other coverage." : "Shows other coverage of this story.")
+            .accessibilityAction(named: "Why am I seeing this?") { onOpenWhy() }
+            .accessibilityAction(named: stack.top.isSaved ? "Unsave top story" : "Save top story") {
+                onToggleSaveTop()
+            }
             .contextMenu {
                 Button(action: onOpenWhy) {
                     Label("Why am I seeing this?", systemImage: "questionmark.circle")
@@ -866,6 +884,14 @@ private struct MiniHeadlineRow: View {
                 .lineLimit(2)
         }
         .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ArticleAccessibility.label(
+            title: h.title,
+            source: h.sourceName,
+            date: h.publishedAt ?? h.fetchedAt,
+            summary: nil
+        ))
+        .accessibilityValue(ArticleAccessibility.state(isRead: h.isRead, isSaved: h.isSaved))
     }
 }
 

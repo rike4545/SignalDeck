@@ -30,6 +30,14 @@ struct StackDetailView: View {
                             }
                         }
                         .padding(.vertical, 6)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(ArticleAccessibility.label(
+                            title: h.title,
+                            source: h.sourceName,
+                            date: h.publishedAt ?? h.fetchedAt,
+                            summary: h.summary
+                        ))
+                        .accessibilityValue(ArticleAccessibility.state(isRead: h.isRead, isSaved: h.isSaved))
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {

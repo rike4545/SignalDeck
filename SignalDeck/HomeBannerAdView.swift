@@ -24,6 +24,8 @@ struct HomeBannerAdView: View {
                 // the ad appears in place without the layout jumping.
                 .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
                 .frame(maxWidth: .infinity)
+                // Ads are not article content, so VoiceOver skips them.
+                .accessibilityHidden(true)
         }
     }
 }
