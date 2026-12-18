@@ -391,6 +391,7 @@ private struct WebReader: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences.allowsContentJavaScript = javaScriptEnabled
+        config.userContentController.addUserScript(ArticleOnlyAccessibility.makeUserScript())
 
         let wv = WKWebView(frame: .zero, configuration: config)
         wv.allowsBackForwardNavigationGestures = true
@@ -427,6 +428,8 @@ private struct WebReader: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            // Run again once the page has loaded, for pages that build their article late.
+            webView.evaluateJavaScript(ArticleOnlyAccessibility.source, completionHandler: nil)
             onState(.loaded)
         }
 
@@ -438,6 +441,84 @@ private struct WebReader: UIViewRepresentable {
             onState(.failed(error.localizedDescription))
         }
     }
+}
+
+// MARK: - Article-only VoiceOver
+
+/// Keeps VoiceOver on the article when a source page is shown in the reader.
+///
+/// The page's navigation, ads, share bars, related links, newsletter boxes and
+/// footer are marked `inert`, which takes them out of the accessibility tree
+/// and makes them unfocusable. They stay on screen. The page title and the
+/// article are left alone. If no article can be found, the page is unchanged.
+enum ArticleOnlyAccessibility {
+    static func makeUserScript() -> WKUserScript {
+        WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+    }
+
+    static let source: String = """
+    (function () {
+      var CONTENT = 'article, [role="article"], [itemprop="articleBody"], main, [role="main"]';
+      var CHROME = 'nav, aside, footer, form, iframe, [role="navigation"], [role="complementary"], [role="contentinfo"], [role="search"], [role="banner"], [class*="share" i], [id*="share" i], [class*="related" i], [class*="newsletter" i], [class*="advert" i], [id^="google_ads"], [data-ad]';
+      var SKIP = { SCRIPT: 1, STYLE: 1, LINK: 1, META: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+
+      function textLength(el) {
+        return (el.innerText || el.textContent || '').trim().length;
+      }
+
+      function pickArticle(doc) {
+        var best = null, bestLength = 0;
+        doc.querySelectorAll(CONTENT).forEach(function (el) {
+          var n = textLength(el);
+          if (n > bestLength) { best = el; bestLength = n; }
+        });
+        if (best && bestLength >= 200) { return best; }
+
+        var bestParagraphs = 0;
+        best = null;
+        doc.querySelectorAll('div, section').forEach(function (el) {
+          var n = 0;
+          el.querySelectorAll(':scope > p').forEach(function (p) { n += textLength(p); });
+          if (n > bestParagraphs) { bestParagraphs = n; best = el; }
+        });
+        return bestParagraphs >= 200 ? best : null;
+      }
+
+      function makeInert(el) {
+        el.setAttribute('inert', '');
+      }
+
+      var doc = document;
+      var article = pickArticle(doc);
+      if (!article) { return; }
+
+      // The article's ancestors, and the page title if it sits outside the
+      // article, stay readable. Their other children do not.
+      var keep = new Set();
+      function keepPath(node) {
+        while (node && node !== doc.documentElement) {
+          keep.add(node);
+          node = node.parentElement;
+        }
+      }
+      keepPath(article);
+      var title = doc.querySelector('h1');
+      if (title && !article.contains(title)) { keepPath(title); }
+
+      keep.forEach(function (node) {
+        var parent = node.parentElement;
+        if (!parent) { return; }
+        Array.prototype.forEach.call(parent.children, function (sibling) {
+          if (!keep.has(sibling) && !SKIP[sibling.tagName]) { makeInert(sibling); }
+        });
+      });
+
+      // Chrome inside the article: share bars, related links, newsletter boxes, ads.
+      article.querySelectorAll(CHROME).forEach(function (el) {
+        if (!keep.has(el)) { makeInert(el); }
+      });
+    })();
+    """
 }
 
 // MARK: - Domain rules
