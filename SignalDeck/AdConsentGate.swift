@@ -7,31 +7,39 @@ import UserMessagingPlatform
 /// Gathers ad consent before any ad is requested: Google's consent form (shown
 /// in the EEA, UK and Switzerland, as configured under Privacy & messaging in
 /// AdMob), then Apple's tracking prompt, then starts the Mobile Ads SDK.
-/// Someone who declines still gets the app, with limited non-personalized ads.
+/// Someone who declines still gets the app, with ads that may be less relevant.
 @MainActor
 @Observable
 final class AdConsentGate {
     static let shared = AdConsentGate()
 
-    /// True once consent allows ad requests and the SDK has started.
+    /// True once consent allows ad requests and the SDK has started, or has had
+    /// `startupLimit` to do so.
     private(set) var canRequestAds = false
 
     /// True where UMP requires a privacy-options entry point (EEA, UK).
     private(set) var privacyOptionsRequired = false
 
     private var isRunning = false
-    private var finished = false
+    private var hasRun = false
+    private var hasStartedSDK = false
+
+    /// The SDK reports ready only when every mediation network has finished,
+    /// which can take 30 seconds. Past this limit, request ads anyway; a slow
+    /// network joins from a later request.
+    private static let startupLimit: Duration = .seconds(4)
 
     private init() {}
 
-    /// Runs the whole flow once per launch. Safe to call repeatedly.
+    /// Runs the whole flow. Safe to call repeatedly: it does nothing while
+    /// running or once ads have started.
     /// Pass `skipAds: true` for someone who bought Remove Ads.
     func gatherConsentAndStartAds(skipAds: Bool = false) async {
-        guard !isRunning, !finished else { return }
+        guard !isRunning, !hasStartedSDK else { return }
         isRunning = true
         defer {
             isRunning = false
-            finished = true
+            hasRun = true
             AdSupportCenter.shared.consentFlowDidFinish()
         }
         guard !skipAds else { return }
@@ -48,10 +56,31 @@ final class AdConsentGate {
         // before the SDK starts so the first request can use the IDFA.
         await requestTrackingAuthorizationIfNeeded()
 
-        if ConsentInformation.shared.canRequestAds {
+        startAdsIfAllowed()
+    }
+
+    /// Tries again on return to the foreground when the launch attempt could
+    /// not start ads, for example because the device was offline.
+    func retryIfNeeded(skipAds: Bool) async {
+        guard hasRun, !skipAds else { return }
+        await gatherConsentAndStartAds()
+    }
+
+    private func startAdsIfAllowed() {
+        guard !hasStartedSDK, ConsentInformation.shared.canRequestAds else { return }
+        hasStartedSDK = true
+        Task {
             _ = await MobileAds.shared.start()
-            canRequestAds = true
+            markReady()
         }
+        Task {
+            try? await Task.sleep(for: Self.startupLimit)
+            markReady()
+        }
+    }
+
+    private func markReady() {
+        if !canRequestAds { canRequestAds = true }
     }
 
     /// Opens Google's privacy options so the person can change their choice.
@@ -62,6 +91,10 @@ final class AdConsentGate {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        // The new choice may allow ads that were not allowed at launch.
+        if !RemoveAdsStore.shared.isAdFree {
+            startAdsIfAllowed()
+        }
         AdSupportCenter.shared.evaluate()
     }
 

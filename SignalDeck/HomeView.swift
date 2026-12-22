@@ -93,12 +93,7 @@ struct HomeView: View {
             }
             .listStyle(.plain)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Divider()
-                    HomeBannerAdView()
-                        .padding(.top, 8)
-                }
-                .background(.thinMaterial)
+                HomeBannerAdView()
             }
             .navigationTitle("SignalDeck")
             .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .automatic))

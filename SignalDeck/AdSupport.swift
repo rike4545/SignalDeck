@@ -19,8 +19,8 @@ enum AdSupportConfig {
 ///   Apple's tracking prompt), and
 /// - after that, a gentle reminder at most once every 30 days for anyone who
 ///   still sees ads.
-/// Declining never blocks the app: it keeps working with limited,
-/// non-personalized ads, and every prompt can be dismissed.
+/// Declining never blocks the app: it keeps working with ads
+/// that may be less relevant, and every prompt can be dismissed.
 enum AdSupportPolicy {
     static let reminderInterval: TimeInterval = 30 * 24 * 60 * 60
 
@@ -177,8 +177,8 @@ struct SupportDevelopmentSheet: View {
         switch prompt {
         case .declinedConsent:
             return subscription
-                ? "No problem. \(app) keeps working with basic, non-personalized ads. If you'd rather see none, an ad-free subscription removes them and helps keep the app going."
-                : "No problem. \(app) keeps working with basic, non-personalized ads. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
+                ? "No problem. \(app) keeps working, with ads that may be less relevant to you. If you'd rather see none, an ad-free subscription removes them and helps keep the app going."
+                : "No problem. \(app) keeps working, with ads that may be less relevant to you. If you'd rather see none, a one-time purchase removes them for good and helps keep the app going."
         case .monthlyReminder:
             return subscription
                 ? "\(app) is built and maintained by an independent developer. Supporting development pays for updates and new features. An ad-free subscription removes every ad."
