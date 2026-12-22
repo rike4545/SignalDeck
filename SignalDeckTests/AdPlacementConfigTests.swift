@@ -19,10 +19,13 @@ struct AdPlacementConfigTests {
     @Test func debugBuildsUseGoogleTestBanner() {
         #expect(AdMobManager.bannerUnitID == AdMobManager.testBannerUnitID)
         #expect(AdMobManager.testBannerUnitID.hasPrefix(googleTestUnit))
+        #expect(AdMobManager.coverageBannerUnitID == AdMobManager.testCoverageBannerUnitID)
+        #expect(AdMobManager.testCoverageBannerUnitID.hasPrefix(googleTestUnit))
     }
 
     @Test func liveBannerBelongsToPublisher() {
         #expect(AdMobManager.productionBannerUnitID.hasPrefix(publisherUnit))
+        #expect(AdMobManager.productionCoverageBannerUnitID.hasPrefix(publisherUnit))
     }
 
     @Test func infoPlistAppIDMatchesCode() {

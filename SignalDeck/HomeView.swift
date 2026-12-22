@@ -95,7 +95,7 @@ struct HomeView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 0) {
                     Divider()
-                    HomeBannerAdView()
+                    HomeBannerAdView(placement: .home)
                         .padding(.top, 8)
                 }
                 .background(.thinMaterial)

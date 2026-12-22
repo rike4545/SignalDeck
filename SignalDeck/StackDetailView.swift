@@ -60,8 +60,7 @@ struct StackDetailView: View {
             }
 
             Section {
-                HomeBannerAdView()
-                    .frame(maxWidth: .infinity, alignment: .center)
+                HomeBannerAdView(placement: .coverage)
                     .listRowInsets(.init(top: 20, leading: 0, bottom: 0, trailing: 0))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

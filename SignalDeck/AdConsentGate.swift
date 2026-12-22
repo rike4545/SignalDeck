@@ -13,14 +13,26 @@ import UserMessagingPlatform
 final class AdConsentGate {
     static let shared = AdConsentGate()
 
-    /// True once consent allows ad requests and the SDK has started.
+    /// How long the first ad request waits for the SDK and its mediation
+    /// adapters. The SDK's own limit is 30 seconds, longer than many sessions.
+    private static let startupLimit: Duration = .seconds(4)
+
+    /// True once consent allows ad requests and the SDK has started, or has
+    /// had `startupLimit` to do so.
     private(set) var canRequestAds = false
 
     /// True where UMP requires a privacy-options entry point (EEA, UK).
     private(set) var privacyOptionsRequired = false
 
+    /// True once the consent flow has run, whatever its outcome.
+    private(set) var finished = false
+
+    /// True while the SDK is starting, before the first ad request.
+    var isStarting: Bool { startRequested && !startupWaitOver }
+
     private var isRunning = false
-    private var finished = false
+    private var startRequested = false
+    private var startupWaitOver = false
 
     private init() {}
 
@@ -37,7 +49,7 @@ final class AdConsentGate {
         guard !skipAds else { return }
 
         do {
-            try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+            try await updateConsentInfo()
             try await ConsentForm.loadAndPresentIfRequired(from: nil)
         } catch {
             print("Ad consent flow error: \(error.localizedDescription)")
@@ -48,10 +60,52 @@ final class AdConsentGate {
         // before the SDK starts so the first request can use the IDFA.
         await requestTrackingAuthorizationIfNeeded()
 
-        if ConsentInformation.shared.canRequestAds {
-            _ = await MobileAds.shared.start()
-            canRequestAds = true
+        startAdsIfAllowed()
+    }
+
+    /// Refreshes consent. UMP can answer from the previous session as soon as
+    /// the refresh begins, so ads start then instead of waiting for the network.
+    /// A pending tracking prompt still comes first.
+    private func updateConsentInfo() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume()
+                }
+            }
+            if !needsTrackingPrompt {
+                startAdsIfAllowed()
+            }
         }
+    }
+
+    /// Starts the SDK once, when consent allows it. Later calls only bring
+    /// `canRequestAds` in line with the current consent.
+    private func startAdsIfAllowed() {
+        if !startRequested, ConsentInformation.shared.canRequestAds {
+            startRequested = true
+            // The SDK may call back off the main thread.
+            MobileAds.shared.start { @Sendable _ in
+                Task { @MainActor in AdConsentGate.shared.endStartupWait() }
+            }
+            Task {
+                try? await Task.sleep(for: Self.startupLimit)
+                endStartupWait()
+            }
+        }
+        updateCanRequestAds()
+    }
+
+    private func endStartupWait() {
+        startupWaitOver = true
+        updateCanRequestAds()
+    }
+
+    private func updateCanRequestAds() {
+        let allowed = startupWaitOver && ConsentInformation.shared.canRequestAds
+        if canRequestAds != allowed { canRequestAds = allowed }
     }
 
     /// Opens Google's privacy options so the person can change their choice.
@@ -62,13 +116,18 @@ final class AdConsentGate {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        startAdsIfAllowed()
         AdSupportCenter.shared.evaluate()
     }
 
+    /// Only apps that declare a tracking purpose may ask.
+    private var needsTrackingPrompt: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") != nil
+            && ATTrackingManager.trackingAuthorizationStatus == .notDetermined
+    }
+
     private func requestTrackingAuthorizationIfNeeded() async {
-        // Only apps that declare a tracking purpose may ask.
-        guard Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") != nil,
-              ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        guard needsTrackingPrompt else { return }
         // iOS drops the prompt unless the app is active, so wait briefly.
         for _ in 0..<25 where UIApplication.shared.applicationState != .active {
             try? await Task.sleep(for: .milliseconds(200))
