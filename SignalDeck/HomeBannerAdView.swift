@@ -16,8 +16,8 @@ import GoogleMobileAds
 import os.log
 import UIKit
 
-/// The bar above the tab bar on Home. Takes no space at all when there is no
-/// ad to show: before consent, after Remove Ads, or when no ad could load.
+/// The bar above the tab bar on Home. Offers Remove Ads when no ad can load,
+/// and takes no space at all when there is nothing to show.
 struct HomeBannerAdView: View {
     private var consent = AdConsentGate.shared
     private var removeAds = RemoveAdsStore.shared
@@ -25,36 +25,48 @@ struct HomeBannerAdView: View {
     @State private var width: CGFloat = 0
 
     var body: some View {
-        if consent.canRequestAds && !removeAds.isAdFree {
-            VStack(spacing: 0) {
-                Color.clear
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 0)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.size.width.rounded(.down)
-                    } action: { newWidth in
-                        width = newWidth
-                    }
-
-                if width > 0 {
-                    BannerSlot(
-                        adUnitID: AdMobManager.bannerUnitID(for: .home),
-                        adSize: largeAnchoredAdaptiveBanner(width: width)
-                    ) { banner in
-                        VStack(spacing: 0) {
-                            Divider()
-                            // The gap below keeps the ad clear of the tab bar,
-                            // so nobody opens it by accident.
-                            banner.padding(.vertical, 8)
+        if !removeAds.isAdFree {
+            if consent.canRequestAds {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 0)
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            proxy.size.width.rounded(.down)
+                        } action: { newWidth in
+                            width = newWidth
                         }
-                        .background(.thinMaterial)
+
+                    if width > 0 {
+                        BannerSlot(
+                            adUnitID: AdMobManager.bannerUnitID(for: .home),
+                            adSize: largeAnchoredAdaptiveBanner(width: width)
+                        ) { content in
+                            HomeAdBar { content }
+                        }
+                        // An adaptive ad only fits the width it was requested
+                        // for, so rotation starts over with a new banner.
+                        .id(width)
                     }
-                    // An adaptive ad only fits the width it was requested for,
-                    // so rotation starts over with a new banner.
-                    .id(width)
                 }
+            } else if consent.adsUnavailable, let price = removeAds.displayPrice {
+                HomeAdBar { RemoveAdsOffer(price: price) }
             }
         }
+    }
+}
+
+private struct HomeAdBar<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            // The gap below keeps the ad clear of the tab bar, so nobody opens
+            // it by accident.
+            content().padding(.vertical, 8)
+        }
+        .background(.thinMaterial)
     }
 }
 
@@ -64,26 +76,64 @@ struct StoryBannerAdSection: View {
     private var removeAds = RemoveAdsStore.shared
 
     var body: some View {
-        if consent.canRequestAds && !removeAds.isAdFree {
-            Section {
-                BannerSlot(
-                    adUnitID: AdMobManager.bannerUnitID(for: .storyDetail),
-                    adSize: AdSizeMediumRectangle
-                ) { banner in
-                    banner
+        if !removeAds.isAdFree {
+            if consent.canRequestAds {
+                section {
+                    BannerSlot(
+                        adUnitID: AdMobManager.bannerUnitID(for: .storyDetail),
+                        adSize: AdSizeMediumRectangle
+                    ) { content in
+                        content
+                    }
                 }
+            } else if consent.adsUnavailable, let price = removeAds.displayPrice {
+                section { RemoveAdsOffer(price: price) }
+            }
+        }
+    }
+
+    private func section<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        Section {
+            content()
                 .frame(maxWidth: .infinity, alignment: .center)
                 .listRowInsets(.init(top: 20, leading: 0, bottom: 0, trailing: 0))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-            }
         }
     }
 }
 
+private extension AdConsentGate {
+    /// Consent has been asked for and ads are not on their way.
+    var adsUnavailable: Bool { hasRun && !isStarting && !canRequestAds }
+}
+
+/// Offers Remove Ads where an ad would have been. Callers show it only once
+/// the App Store has returned a price, since it cannot be bought before that.
+private struct RemoveAdsOffer: View {
+    let price: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("Prefer no ads?")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            Button("Remove Ads – \(price)") {
+                Task { await RemoveAdsStore.shared.purchase() }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .disabled(RemoveAdsStore.shared.isPurchasing)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
 /// One banner with its surrounding decoration. The space is reserved while the
-/// ad loads so the layout does not jump under someone's finger, and collapses
-/// if no ad could be loaded. The banner itself stays alive for later retries.
+/// ad loads so the layout does not jump under someone's finger. If no ad could
+/// be loaded it collapses, and offers Remove Ads instead. The banner itself
+/// stays alive for later retries.
 private struct BannerSlot<Decorated: View>: View {
     let adUnitID: String
     let adSize: AdSize
@@ -92,19 +142,25 @@ private struct BannerSlot<Decorated: View>: View {
     @State private var isCollapsed = false
 
     var body: some View {
-        decorate(AnyView(
-            BannerAdRepresentable(
-                adUnitID: adUnitID,
-                adSize: adSize,
-                isCollapsed: $isCollapsed
-            )
-            .frame(width: adSize.size.width, height: adSize.size.height)
-            // Ads are not article content, so VoiceOver skips them.
-            .accessibilityHidden(true)
-        ))
-        .frame(height: isCollapsed ? 0 : nil, alignment: .top)
-        .clipped()
-        .allowsHitTesting(!isCollapsed)
+        VStack(spacing: 0) {
+            decorate(AnyView(
+                BannerAdRepresentable(
+                    adUnitID: adUnitID,
+                    adSize: adSize,
+                    isCollapsed: $isCollapsed
+                )
+                .frame(width: adSize.size.width, height: adSize.size.height)
+                // Ads are not article content, so VoiceOver skips them.
+                .accessibilityHidden(true)
+            ))
+            .frame(height: isCollapsed ? 0 : nil, alignment: .top)
+            .clipped()
+            .allowsHitTesting(!isCollapsed)
+
+            if isCollapsed, let price = RemoveAdsStore.shared.displayPrice {
+                decorate(AnyView(RemoveAdsOffer(price: price)))
+            }
+        }
     }
 }
 
