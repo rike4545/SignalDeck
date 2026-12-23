@@ -2,11 +2,7 @@
 //  HomeBannerAdView.swift
 //  SignalDeck
 //
-//  Banner ads for the Home and story detail screens.
-//
-//  Home uses a large anchored adaptive banner, which is 50 to 150 points tall
-//  depending on the device. Story detail uses a 300x250 medium rectangle at the
-//  end of its list.
+//  Fixed 320x50 banner for the Home and story detail screens.
 //
 
 import SwiftUI
@@ -22,32 +18,11 @@ struct HomeBannerAdView: View {
     private var consent = AdConsentGate.shared
     private var removeAds = RemoveAdsStore.shared
 
-    @State private var width: CGFloat = 0
-
     var body: some View {
         if !removeAds.isAdFree {
             if consent.canRequestAds {
-                VStack(spacing: 0) {
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 0)
-                        .onGeometryChange(for: CGFloat.self) { proxy in
-                            proxy.size.width.rounded(.down)
-                        } action: { newWidth in
-                            width = newWidth
-                        }
-
-                    if width > 0 {
-                        BannerSlot(
-                            adUnitID: AdMobManager.bannerUnitID(for: .home),
-                            adSize: largeAnchoredAdaptiveBanner(width: width)
-                        ) { content in
-                            HomeAdBar { content }
-                        }
-                        // An adaptive ad only fits the width it was requested
-                        // for, so rotation starts over with a new banner.
-                        .id(width)
-                    }
+                BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .home)) { content in
+                    HomeAdBar { content }
                 }
             } else if consent.adsUnavailable, let price = removeAds.displayPrice {
                 HomeAdBar { RemoveAdsOffer(price: price) }
@@ -64,7 +39,9 @@ private struct HomeAdBar<Content: View>: View {
             Divider()
             // The gap below keeps the ad clear of the tab bar, so nobody opens
             // it by accident.
-            content().padding(.vertical, 8)
+            content()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
         }
         .background(.thinMaterial)
     }
@@ -79,10 +56,7 @@ struct StoryBannerAdSection: View {
         if !removeAds.isAdFree {
             if consent.canRequestAds {
                 section {
-                    BannerSlot(
-                        adUnitID: AdMobManager.bannerUnitID(for: .storyDetail),
-                        adSize: AdSizeMediumRectangle
-                    ) { content in
+                    BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .storyDetail)) { content in
                         content
                     }
                 }
@@ -136,7 +110,6 @@ private struct RemoveAdsOffer: View {
 /// stays alive for later retries.
 private struct BannerSlot<Decorated: View>: View {
     let adUnitID: String
-    let adSize: AdSize
     @ViewBuilder let decorate: (AnyView) -> Decorated
 
     @State private var isCollapsed = false
@@ -146,10 +119,9 @@ private struct BannerSlot<Decorated: View>: View {
             decorate(AnyView(
                 BannerAdRepresentable(
                     adUnitID: adUnitID,
-                    adSize: adSize,
                     isCollapsed: $isCollapsed
                 )
-                .frame(width: adSize.size.width, height: adSize.size.height)
+                .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
                 // Ads are not article content, so VoiceOver skips them.
                 .accessibilityHidden(true)
             ))
@@ -166,7 +138,6 @@ private struct BannerSlot<Decorated: View>: View {
 
 private struct BannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
-    let adSize: AdSize
     @Binding var isCollapsed: Bool
 
     func makeCoordinator() -> Coordinator {
@@ -174,7 +145,7 @@ private struct BannerAdRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> BannerView {
-        let banner = BannerView(adSize: adSize)
+        let banner = BannerView(adSize: AdSizeBanner)
         banner.adUnitID = adUnitID
         banner.delegate = context.coordinator
         context.coordinator.bannerView = banner

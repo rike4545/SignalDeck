@@ -26,17 +26,12 @@ enum AdMobManager {
     // Replace this ID with the new unit to compare the two placements.
     static let productionStoryBannerUnitID = productionHomeBannerUnitID
 
-    // Google-provided test ad units for development and QA: one for adaptive
-    // banners, one for fixed sizes.
-    static let testAdaptiveBannerUnitID = "ca-app-pub-3940256099942544/2435281174"
-    static let testFixedBannerUnitID = "ca-app-pub-3940256099942544/2934735716"
+    // Google-provided banner test ad unit for development and QA.
+    static let testBannerUnitID = "ca-app-pub-3940256099942544/2435281174"
 
     static func bannerUnitID(for placement: BannerPlacement) -> String {
 #if DEBUG
-        switch placement {
-        case .home: testAdaptiveBannerUnitID
-        case .storyDetail: testFixedBannerUnitID
-        }
+        testBannerUnitID
 #else
         productionBannerUnitID(for: placement)
 #endif
