@@ -16,13 +16,19 @@ struct AdPlacementConfigTests {
         Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String
     }
 
-    @Test func debugBuildsUseGoogleTestBanner() {
-        #expect(AdMobManager.bannerUnitID == AdMobManager.testBannerUnitID)
-        #expect(AdMobManager.testBannerUnitID.hasPrefix(googleTestUnit))
+    @Test(arguments: BannerPlacement.allCases)
+    func debugBuildsUseGoogleTestBanner(placement: BannerPlacement) {
+        #expect(AdMobManager.bannerUnitID(for: placement).hasPrefix(googleTestUnit))
     }
 
-    @Test func liveBannerBelongsToPublisher() {
-        #expect(AdMobManager.productionBannerUnitID.hasPrefix(publisherUnit))
+    @Test(arguments: BannerPlacement.allCases)
+    func liveBannerBelongsToPublisher(placement: BannerPlacement) {
+        #expect(AdMobManager.productionBannerUnitID(for: placement).hasPrefix(publisherUnit))
+    }
+
+    @Test func bannerRetriesBackOffToFiveMinutes() {
+        let delays = (1...6).map { AdMobManager.bannerRetryDelay(afterFailures: $0) }
+        #expect(delays == [30, 60, 120, 240, 300, 300])
     }
 
     @Test func infoPlistAppIDMatchesCode() {

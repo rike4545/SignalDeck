@@ -24,17 +24,22 @@ final class RemoveAdsStore {
 
     var displayPrice: String? { product?.displayPrice }
 
-    /// Loads the product and the current entitlement. Safe to call on every launch.
-    func load() async {
+    /// Checks whether Remove Ads is owned. Ads wait for this at launch, so it
+    /// leaves out the slower App Store product request in `loadProduct()`.
+    func loadEntitlement() async {
         if updatesTask == nil {
             updatesTask = listenForUpdates()
         }
+        await refreshEntitlement()
+    }
+
+    /// Loads the product, which supplies the price and enables the buy button.
+    func loadProduct() async {
         do {
             product = try await Product.products(for: [AdSupportConfig.removeAdsProductID]).first
         } catch {
             print("Remove-ads product failed to load: \(error.localizedDescription)")
         }
-        await refreshEntitlement()
     }
 
     func purchase() async {
