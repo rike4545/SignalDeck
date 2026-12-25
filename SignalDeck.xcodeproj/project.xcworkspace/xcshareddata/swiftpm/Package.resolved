@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-inmobi.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "497ea7cd7204080343dc14f2a0ed0cc621da301b"
+        "revision" : "497ea7cd7204080343dc14f2a0ed0cc621da301b",
+        "version" : "11.6.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-unity.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "870b76df71e0571c325cb1145bf0456798fd506a"
+        "revision" : "85ed786e866d6de9cdb30c9059c36d77bcb76af4",
+        "version" : "4.22.0"
       }
     },
     {
