@@ -200,8 +200,9 @@ struct SignalDeckApp: App {
 
         try? ctx.save()
         UserDefaults.standard.set(true, forKey: Self.publisherSeedKey)
-        if added > 0 {
-            store.showToast(.success, "Seeded \(added) preset source(s).")
+        // A new install shows Home's own "Get Stories" prompt instead of a message.
+        if added > 0, !seedAll {
+            store.showToast(.success, added == 1 ? "1 new source added" : "\(added) new sources added")
         }
     }
 }

@@ -17,7 +17,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             NavigationStack { HomeView() }
-                .tabItem { Label("Home", systemImage: "house") }
+                .tabItem { Label("Home", systemImage: "newspaper") }
 
             NavigationStack { SourcesView() }
                 .tabItem { Label("Sources", systemImage: "dot.radiowaves.left.and.right") }
@@ -26,6 +26,6 @@ struct RootView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .modifier(ToastHostModifier(toast: $store.toast))
-        .tint(.orange)
+        .tint(.accentColor)
     }
 }

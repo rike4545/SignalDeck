@@ -26,9 +26,6 @@ struct HomeView: View {
     @Query(sort: \Headline.fetchedAt, order: .reverse) private var allHeadlines: [Headline]
     @Query(sort: \FeedSource.name, order: .forward) private var allSources: [FeedSource]
 
-    // Persist collapsed stacks across launches
-    @AppStorage("sd_collapsed_stacks") private var collapsedStacksRaw: String = ""
-
     // Mirror SettingsView’s persisted preferences (source-of-truth for UI prefs)
     @AppStorage("sd_enable_national_slice") private var enableNationalSlicePref: Bool = false
     @AppStorage("sd_priority_keywords") private var priorityKeywordsPref: String = ""
@@ -42,6 +39,13 @@ struct HomeView: View {
     @State private var whyHeadline: Headline?
 
     @State private var showAddSource: Bool = false
+    @State private var showSources: Bool = false
+
+    /// False until the first sort finishes, so opening the app never flashes "No headlines yet".
+    @State private var hasLoadedStacks: Bool = false
+
+    @State private var openedHeadline: Headline?
+    @State private var openedStack: StoryStack?
 
     // Compute stacks (cached)
     @State private var stacks: [StoryStack] = []
@@ -51,43 +55,33 @@ struct HomeView: View {
     @State private var recomputeNonce: Int = 0
 
     var body: some View {
-        NavigationStack {
             List {
-                headerCard
+                filterBar
                     .listRowSeparator(.hidden)
-                    .listRowInsets(.init(top: 16, leading: 14, bottom: 8, trailing: 14))
+                    .listRowInsets(.init(top: 4, leading: 0, bottom: 8, trailing: 0))
 
-                if stacks.isEmpty {
+                if !hasLoadedStacks {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(.init(top: 48, leading: 16, bottom: 16, trailing: 16))
+                } else if stacks.isEmpty {
                     emptyState
                         .listRowSeparator(.hidden)
-                        .listRowInsets(.init(top: 16, leading: 14, bottom: 16, trailing: 14))
+                        .listRowInsets(.init(top: 24, leading: 16, bottom: 16, trailing: 16))
                 } else {
-                    ForEach(stacks) { stack in
-                        StackCard(
-                            stack: stack,
-                            isExpanded: Binding(
-                                get: { isExpanded(stackID: stack.id) },
-                                set: { setExpanded($0, stackID: stack.id) }
-                            ),
-                            onOpenWhy: {
-                                whyHeadline = stack.top
-                                showWhy = true
-                            },
-                            onToggleSaveTop: {
-                                stack.top.isSaved.toggle()
-                                try? modelContext.save()
-                                store.showToast(.success, stack.top.isSaved ? "Saved." : "Unsaved.")
-                                bumpRecompute()
-                            },
-                            onMarkAllRead: {
-                                for h in stack.items { h.isRead = true }
-                                try? modelContext.save()
-                                store.showToast(.success, "Marked \(stack.items.count) as read.")
-                                bumpRecompute()
-                            }
-                        )
-                        .listRowInsets(.init(top: 10, leading: 14, bottom: 10, trailing: 14))
-                        .listRowSeparator(.hidden)
+                    ForEach(daySections) { section in
+                        // A plain row, not a section header: pinned headers sit
+                        // on top of story pictures and become unreadable.
+                        Text(section.title)
+                            .font(.title3.weight(.bold))
+                            .accessibilityAddTraits(.isHeader)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(.init(top: 12, leading: 16, bottom: 0, trailing: 16))
+
+                        ForEach(section.stacks) { stack in
+                            storyRow(stack)
+                        }
                     }
                 }
             }
@@ -96,7 +90,10 @@ struct HomeView: View {
                 HomeBannerAdView()
             }
             .navigationTitle("SignalDeck")
-            .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .automatic))
+            .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search stories")
+            .navigationDestination(item: $openedHeadline) { ReaderView(headline: $0) }
+            .navigationDestination(item: $openedStack) { StackDetailView(stack: $0) }
+            .navigationDestination(isPresented: $showSources) { SourcesView() }
 
             // MARK: - Lifecycle + syncing SettingsView prefs -> store
             .onAppear {
@@ -151,41 +148,29 @@ struct HomeView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showFilters = true } label: {
-                        Image(systemName: "slider.horizontal.3")
+                        Image(systemName: filtersActive
+                              ? "line.3.horizontal.decrease.circle.fill"
+                              : "line.3.horizontal.decrease")
                     }
                     .accessibilityLabel("Filters")
-                }
-
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { Task { await refresh() } } label: {
-                        if store.isRefreshing { ProgressView().controlSize(.small) }
-                        else { Image(systemName: "arrow.clockwise") }
-                    }
-                    .disabled(store.isRefreshing || allSources.allSatisfy { !$0.enabled })
-                    .accessibilityLabel("Refresh")
+                    .accessibilityValue(filtersActive ? "On" : "Off")
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button {
-                            showAddSource = true
-                        } label: {
-                            Label("Add Source", systemImage: "plus")
+                        Button("Refresh", systemImage: "arrow.clockwise") {
+                            Task { await refresh() }
                         }
+                        .disabled(store.isRefreshing || enabledSourcesCount == 0)
 
-                        NavigationLink {
-                            SourcesView()
-                        } label: {
-                            Label("Manage Sources", systemImage: "tray.full")
-                        }
+                        Divider()
 
-                        NavigationLink {
-                            CoverageView()
-                        } label: {
-                            Label("Coverage", systemImage: "chart.bar.doc.horizontal")
+                        Button("Add Source", systemImage: "plus") { showAddSource = true }
+                        Button("Manage Sources", systemImage: "dot.radiowaves.left.and.right") {
+                            showSources = true
                         }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
                     .accessibilityLabel("More")
                 }
@@ -209,7 +194,63 @@ struct HomeView: View {
             .sheet(isPresented: $showAddSource) {
                 AddSourceWizardView()
             }
+    }
+
+    // MARK: - Story rows
+
+    private struct DaySection: Identifiable {
+        let title: String
+        var stacks: [StoryStack]
+        var id: String { title }
+    }
+
+    /// Stacks arrive newest first, so each day's stories are already together.
+    private var daySections: [DaySection] {
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: .now)
+        var sections: [DaySection] = []
+        for stack in stacks {
+            let title: String
+            if stack.newest >= startOfToday {
+                title = "Today"
+            } else if calendar.isDateInYesterday(stack.newest) {
+                title = "Yesterday"
+            } else {
+                title = "Earlier"
+            }
+            if sections.last?.title == title {
+                sections[sections.count - 1].stacks.append(stack)
+            } else {
+                sections.append(DaySection(title: title, stacks: [stack]))
+            }
         }
+        return sections
+    }
+
+    private func storyRow(_ stack: StoryStack) -> some View {
+        StoryRow(
+            stack: stack,
+            isLead: stack.id == stacks.first?.id,
+            onOpen: { openedHeadline = stack.top },
+            onOpenCoverage: { openedStack = stack },
+            onOpenWhy: {
+                whyHeadline = stack.top
+                showWhy = true
+            },
+            onToggleSave: {
+                stack.top.isSaved.toggle()
+                try? modelContext.save()
+                store.showToast(.success, stack.top.isSaved ? "Saved" : "Removed from Saved")
+                bumpRecompute()
+            },
+            onToggleRead: {
+                let markRead = !stack.top.isRead
+                for item in stack.items { item.isRead = markRead }
+                try? modelContext.save()
+                bumpRecompute()
+            }
+        )
+        .listRowInsets(.init(top: 14, leading: 16, bottom: 14, trailing: 16))
     }
 
     // MARK: - Preferences sync
@@ -248,22 +289,6 @@ struct HomeView: View {
         )
     }
 
-    // MARK: - Collapse persistence
-
-    private var collapsedSet: Set<String> {
-        Set(collapsedStacksRaw.split(separator: "\n").map(String.init).filter { !$0.isEmpty })
-    }
-
-    private func isExpanded(stackID: String) -> Bool {
-        !collapsedSet.contains(stackID)
-    }
-
-    private func setExpanded(_ expanded: Bool, stackID: String) {
-        var s = collapsedSet
-        if expanded { s.remove(stackID) } else { s.insert(stackID) }
-        collapsedStacksRaw = s.sorted().joined(separator: "\n")
-    }
-
     // MARK: - Derived data
 
     private var filtersActive: Bool {
@@ -299,6 +324,7 @@ struct HomeView: View {
             try? await Task.sleep(nanoseconds: 60_000_000)
             if Task.isCancelled { return }
             stacks = computeStacks()
+            hasLoadedStacks = true
         }
 
         await stacksTask?.value
@@ -306,6 +332,19 @@ struct HomeView: View {
 
     private func bumpRecompute() {
         recomputeNonce &+= 1
+    }
+
+    private func isInScope(_ h: Headline) -> Bool {
+        switch effectiveScope {
+        case .longIsland:
+            return h.sourceRegion == .longIsland
+        case .newEngland:
+            return h.sourceRegion.isNewEngland
+        case .nationalSlice:
+            return enableNationalSlicePref && h.sourceRegion == .national
+        case .all:
+            return enableNationalSlicePref || h.sourceRegion != .national
+        }
     }
 
     private func computeStacks() -> [StoryStack] {
@@ -321,19 +360,7 @@ struct HomeView: View {
         rows.sort { ($0.publishedAt ?? $0.fetchedAt) > ($1.publishedAt ?? $1.fetchedAt) }
 
         // Scope filter
-        rows = rows.filter { h in
-            switch effectiveScope {
-            case .longIsland:
-                return h.sourceRegion == .longIsland
-            case .newEngland:
-                return h.sourceRegion.isNewEngland
-            case .nationalSlice:
-                return enableNationalSlicePref && h.sourceRegion == .national
-            case .all:
-                if !enableNationalSlicePref { return h.sourceRegion != .national }
-                return true
-            }
-        }
+        rows = rows.filter(isInScope)
 
         // Time window (publish time, falling back to fetch time)
         if let cutoff = store.timeWindow.cutoff(relativeTo: Date()) {
@@ -390,11 +417,11 @@ struct HomeView: View {
     }
 
     private var unreadCount: Int {
-        allHeadlines.reduce(into: 0) { $0 += $1.isRead ? 0 : 1 }
+        allHeadlines.reduce(into: 0) { $0 += !$1.isRead && isInScope($1) ? 1 : 0 }
     }
 
     private var savedCount: Int {
-        allHeadlines.reduce(into: 0) { $0 += $1.isSaved ? 1 : 0 }
+        allHeadlines.reduce(into: 0) { $0 += $1.isSaved && isInScope($1) ? 1 : 0 }
     }
 
     private func dedupe(_ rows: [Headline]) -> [Headline] {
@@ -470,7 +497,7 @@ struct HomeView: View {
 
     private var emptyState: some View {
         let enabledSources = allSources.filter { $0.enabled }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(spacing: 16) {
             if allSources.isEmpty {
                 ContentUnavailableView(
                     "No sources yet",
@@ -487,406 +514,330 @@ struct HomeView: View {
                 ContentUnavailableView(
                     "Nothing matches your filters",
                     systemImage: "line.3.horizontal.decrease.circle",
-                    description: Text("Clear filters or show hidden sources to see more stories.")
+                    description: Text("Clear your filters to see more stories.")
                 )
             } else {
                 ContentUnavailableView(
                     "No headlines yet",
                     systemImage: "newspaper",
-                    description: Text("Pull to refresh to fetch the latest headlines.")
+                    description: Text("Get the latest stories from your sources.")
                 )
             }
 
-            HStack(spacing: 10) {
+            if allSources.isEmpty {
+                Button("Add Source") { showAddSource = true }
+                    .buttonStyle(.borderedProminent)
+            } else if enabledSources.isEmpty {
+                Button("Manage Sources") { showSources = true }
+                    .buttonStyle(.borderedProminent)
+            } else if filtersActive {
+                Button("Clear Filters") { clearFilters() }
+                    .buttonStyle(.borderedProminent)
+            } else {
                 Button {
-                    showAddSource = true
+                    Task { await refresh() }
                 } label: {
-                    Label("Add Source", systemImage: "plus")
+                    if store.isRefreshing { ProgressView() } else { Text("Get Stories") }
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-
-                NavigationLink {
-                    SourcesView()
-                } label: {
-                    Label("Manage", systemImage: "tray.full")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+                .disabled(store.isRefreshing)
             }
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Header
+    // MARK: - Filter bar
 
-    private var headerCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("SignalDeck")
-                        .font(.system(.title2, design: .serif).weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Your focused news stack")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                }
-                Spacer()
-                Button { Task { await refresh() } } label: {
-                    if store.isRefreshing { ProgressView().controlSize(.small) }
-                    else { Label("Refresh", systemImage: "arrow.clockwise") }
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .disabled(store.isRefreshing || enabledSourcesCount == 0)
-            }
+    private func clearFilters() {
+        store.unreadOnly = false
+        store.savedOnly = false
+        store.hideMuted = false
+        store.timeWindow = .anyTime
+        store.hiddenSourceIDs.removeAll()
+        store.searchText = ""
+        debouncedSearch = ""
+        bumpRecompute()
+    }
 
-            if let summary = store.lastRefreshSummary {
-                Text(summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            if let err = store.lastRefreshError {
-                Text(err)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
-            }
-
+    private var filterBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    FilterChip(
-                        label: "Unread · \(unreadCount)",
-                        isOn: store.unreadOnly,
-                        systemImage: "circle.fill"
-                    ) {
+                    FilterChip(label: "Unread", count: unreadCount, isOn: store.unreadOnly) {
                         store.unreadOnly.toggle()
                         bumpRecompute()
                     }
 
-                    FilterChip(
-                        label: "Saved · \(savedCount)",
-                        isOn: store.savedOnly,
-                        systemImage: "bookmark.fill"
-                    ) {
+                    FilterChip(label: "Saved", count: savedCount, isOn: store.savedOnly) {
                         store.savedOnly.toggle()
                         bumpRecompute()
                     }
 
                     if store.timeWindow != .anyTime {
-                        FilterChip(
-                            label: store.timeWindow.title,
-                            isOn: true,
-                            systemImage: "clock"
-                        ) {
+                        FilterChip(label: store.timeWindow.title, isOn: true, removes: true) {
                             store.timeWindow = .anyTime
                             bumpRecompute()
                         }
                     }
 
+                    if store.hideMuted {
+                        FilterChip(label: "Muted hidden", isOn: true, removes: true) {
+                            store.hideMuted = false
+                            bumpRecompute()
+                        }
+                    }
+
                     if !store.hiddenSourceIDs.isEmpty {
+                        let hidden = store.hiddenSourceIDs.count
                         FilterChip(
-                            label: "\(store.hiddenSourceIDs.count) source(s) hidden",
+                            label: hidden == 1 ? "1 source hidden" : "\(hidden) sources hidden",
                             isOn: true,
-                            systemImage: "eye.slash"
+                            removes: true
                         ) {
                             store.hiddenSourceIDs.removeAll()
                             bumpRecompute()
                         }
                     }
 
-                    if !debouncedSearch.isEmpty {
-                        FilterChip(
-                            label: "Search: \(debouncedSearch)",
-                            isOn: true,
-                            systemImage: "xmark.circle.fill"
-                        ) {
-                            store.searchText = ""
-                            debouncedSearch = ""
-                            bumpRecompute()
-                        }
+                    if filtersActive {
+                        Button("Clear", action: clearFilters)
+                            .font(.subheadline.weight(.medium))
+                            .buttonStyle(.borderless)
+                            .padding(.horizontal, 6)
+                            .frame(minHeight: 44)
                     }
-
-                    Button {
-                        store.unreadOnly = false
-                        store.savedOnly = false
-                        store.hideMuted = false
-                        store.timeWindow = .anyTime
-                        store.hiddenSourceIDs.removeAll()
-                        store.searchText = ""
-                        debouncedSearch = ""
-                        bumpRecompute()
-                    } label: {
-                        Label("Clear", systemImage: "xmark.circle")
-                            .font(.caption2.weight(.semibold))
-                    }
-                    .buttonStyle(.bordered)
                 }
+                .padding(.horizontal, 16)
             }
+
+            refreshStatus
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var refreshStatus: some View {
+        if store.isRefreshing {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Updating…")
+            }
+        } else if let error = store.lastRefreshError {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .accessibilityHidden(true)
+                Text(error)
+            }
+        } else if let last = store.lastRefreshAt {
+            Text("Updated \(last.formatted(date: .omitted, time: .shortened))")
+        }
     }
 }
 
-// MARK: - Stack Card
+// MARK: - Story row
 
-private struct StackCard: View {
-    @EnvironmentObject private var store: SignalDeckStore
-    @Environment(\.modelContext) private var modelContext
+private struct StoryRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let stack: StoryStack
-    @Binding var isExpanded: Bool
+    /// The newest story gets a full-width picture and a larger headline.
+    let isLead: Bool
 
+    let onOpen: () -> Void
+    let onOpenCoverage: () -> Void
     let onOpenWhy: () -> Void
-    let onToggleSaveTop: () -> Void
-    let onMarkAllRead: () -> Void
+    let onToggleSave: () -> Void
+    let onToggleRead: () -> Void
+
+    private var story: Headline { stack.top }
+    private var imageURL: URL? { story.imageURL.flatMap(URL.init(string:)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-
-            Button {
-                isExpanded.toggle()
-            } label: {
-                HStack(alignment: .top, spacing: 12) {
-                    if let thumb = stack.top.imageURL,
-                       let url = URL(string: thumb) {
-                        AsyncImage(url: url) { phase in
-                            switch phase {
-                            case .success(let img):
-                                img.resizable().scaledToFill()
-                            case .failure:
-                                Color.secondary.opacity(0.12)
-                            case .empty:
-                                Color.secondary.opacity(0.08)
-                            @unknown default:
-                                Color.secondary.opacity(0.12)
-                            }
-                        }
-                        .frame(width: 86, height: 86)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.secondary.opacity(0.12))
-                        )
-                    }
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(stack.top.sourceName)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
-
-                            Text("•").font(.caption).foregroundStyle(.secondary)
-                            Text(stack.relativeTime).font(.caption).foregroundStyle(.secondary)
-
-                            Spacer()
-
-                            if stack.top.isSaved {
-                                Image(systemName: "bookmark.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            if !stack.top.isRead {
-                                Image(systemName: "circle.fill")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-
-                            Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Text(stack.top.title)
-                            .font(.headline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(3)
-
-                        if let s = stack.top.summary, !s.isEmpty {
-                            Text(s)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
-                        }
-
-                        HStack(spacing: 8) {
-                            Chip(stack.regionLabel)
-                            if stack.uniqueSources.count > 1 {
-                                Chip("\(stack.uniqueSources.count) sources")
-                            }
-                            if let r = stack.reasonTag { Chip(r) }
-                            Spacer()
-                        }
-                    }
+            Button(action: onOpen) {
+                Group {
+                    if isLead { leadLayout } else { compactLayout }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
             .accessibilityLabel(ArticleAccessibility.label(
-                title: stack.top.title,
-                source: stack.top.sourceName,
-                date: stack.top.publishedAt ?? stack.top.fetchedAt,
-                summary: stack.top.summary
+                title: story.title,
+                source: story.sourceName,
+                date: story.publishedAt ?? story.fetchedAt,
+                summary: story.summary
             ))
-            .accessibilityValue(ArticleAccessibility.state(
-                isRead: stack.top.isRead,
-                isSaved: stack.top.isSaved
-            ))
-            .accessibilityHint(isExpanded ? "Hides other coverage." : "Shows other coverage of this story.")
+            .accessibilityValue(ArticleAccessibility.state(isRead: story.isRead, isSaved: story.isSaved))
+            .accessibilityHint("Opens the story.")
+            .accessibilityAction { onOpen() }
             .accessibilityAction(named: "Why am I seeing this?") { onOpenWhy() }
-            .accessibilityAction(named: stack.top.isSaved ? "Unsave top story" : "Save top story") {
-                onToggleSaveTop()
-            }
-            .contextMenu {
-                Button(action: onOpenWhy) {
-                    Label("Why am I seeing this?", systemImage: "questionmark.circle")
-                }
-                Divider()
-                Button(action: onToggleSaveTop) {
-                    Label(stack.top.isSaved ? "Unsave top" : "Save top",
-                          systemImage: stack.top.isSaved ? "bookmark.slash" : "bookmark")
-                }
-            }
+            .accessibilityAction(named: story.isSaved ? "Unsave" : "Save") { onToggleSave() }
 
-            if isExpanded {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(stack.previewItems) { h in
-                        NavigationLink {
-                            ReaderView(headline: h)
-                        } label: {
-                            MiniHeadlineRow(h: h)
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    NavigationLink {
-                        StackDetailView(stack: stack)
-                    } label: {
-                        HStack {
-                            Text("View all coverage")
-                                .font(.callout.weight(.semibold))
-                            Spacer()
-                            Text("\(stack.items.count)")
-                                .font(.callout.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.top, 2)
-                    }
-                    .buttonStyle(.plain)
+            if stack.items.count > 1 {
+                Button(action: onOpenCoverage) {
+                    Label("See all \(stack.items.count) reports", systemImage: "square.stack")
+                        .font(.subheadline.weight(.medium))
+                        .frame(minHeight: 44)
                 }
-                .padding(.top, 6)
+                .buttonStyle(.borderless)
             }
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        // Keeps lines readable on iPad and other wide screens.
+        .frame(maxWidth: 700)
+        .frame(maxWidth: .infinity)
+        .contextMenu {
+            Button(story.isSaved ? "Unsave" : "Save",
+                   systemImage: story.isSaved ? "bookmark.slash" : "bookmark",
+                   action: onToggleSave)
+            Button(story.isRead ? "Mark as Unread" : "Mark as Read",
+                   systemImage: story.isRead ? "circle.fill" : "checkmark.circle",
+                   action: onToggleRead)
+            if let url = URL(string: story.url) {
+                ShareLink(item: url)
+            }
+            Divider()
+            Button("View Coverage", systemImage: "square.stack", action: onOpenCoverage)
+            Button("Why am I seeing this?", systemImage: "questionmark.circle", action: onOpenWhy)
+        }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(action: onToggleSaveTop) {
-                Label(stack.top.isSaved ? "Unsave top" : "Save top",
-                      systemImage: stack.top.isSaved ? "bookmark.slash" : "bookmark")
-            }
-            .tint(.blue)
-
-            Button(action: onMarkAllRead) {
-                Label("Mark all read", systemImage: "checkmark.circle")
-            }
-            .tint(.gray)
+            Button(story.isSaved ? "Unsave" : "Save",
+                   systemImage: story.isSaved ? "bookmark.slash" : "bookmark",
+                   action: onToggleSave)
+                .tint(.blue)
+        }
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            Button(story.isRead ? "Unread" : "Read",
+                   systemImage: story.isRead ? "circle.fill" : "checkmark.circle",
+                   action: onToggleRead)
+                .tint(.gray)
         }
     }
 
-    private struct Chip: View {
-        let text: String
-        init(_ text: String) { self.text = text }
-        var body: some View {
+    private var leadLayout: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let imageURL {
+                StoryImage(url: imageURL, aspectRatio: 16 / 9, cornerRadius: 14)
+            }
+            title.font(.system(.title2, design: .serif).weight(story.isRead ? .regular : .semibold))
+            summary(lines: 3)
+            byline
+        }
+    }
+
+    private var compactLayout: some View {
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                title.font(.system(.headline, design: .serif).weight(story.isRead ? .regular : .semibold))
+                summary(lines: 2)
+                byline
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // At the largest text sizes the words need the whole width.
+            if let imageURL, !dynamicTypeSize.isAccessibilitySize {
+                StoryImage(url: imageURL, aspectRatio: 1, cornerRadius: 10)
+                    .frame(width: 84)
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(story.title)
+            .foregroundStyle(story.isRead ? .secondary : .primary)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 4)
+            .multilineTextAlignment(.leading)
+    }
+
+    @ViewBuilder
+    private func summary(lines: Int) -> some View {
+        if let text = story.summary, !text.isEmpty {
             Text(text)
-                .font(.caption2.weight(.semibold))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 5)
-                .background(Color.secondary.opacity(0.12))
-                .clipShape(Capsule())
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(lines)
+                .multilineTextAlignment(.leading)
+        }
+    }
+
+    private var byline: some View {
+        HStack(spacing: 6) {
+            if !story.isRead {
+                Circle()
+                    .fill(.tint)
+                    .frame(width: 8, height: 8)
+            }
+            Text("\(story.sourceName) · \(stack.relativeTime)")
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            if story.isSaved {
+                Image(systemName: "bookmark.fill")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+}
+
+/// A story picture. It takes no space if the picture can't be loaded.
+private struct StoryImage: View {
+    let url: URL
+    let aspectRatio: CGFloat
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .success(let image):
+                Color.clear
+                    .aspectRatio(aspectRatio, contentMode: .fit)
+                    .overlay { image.resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            case .failure:
+                EmptyView()
+            default:
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(Color(.secondarySystemFill))
+                    .aspectRatio(aspectRatio, contentMode: .fit)
+            }
         }
     }
 }
 
 private struct FilterChip: View {
     let label: String
+    var count: Int?
     let isOn: Bool
-    let systemImage: String?
+    /// Tapping takes this chip away, so it shows a small x.
+    var removes = false
     let action: () -> Void
-
-    init(label: String, isOn: Bool, systemImage: String? = nil, action: @escaping () -> Void) {
-        self.label = label
-        self.isOn = isOn
-        self.systemImage = systemImage
-        self.action = action
-    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                }
                 Text(label)
-                    .lineLimit(1)
+                if let count, count > 0 {
+                    Text(count, format: .number).foregroundStyle(.secondary)
+                }
+                if removes {
+                    Image(systemName: "xmark").font(.caption2.weight(.bold))
+                }
             }
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .foregroundStyle(isOn ? .primary : .secondary)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isOn ? Color.orange.opacity(0.18) : Color.secondary.opacity(0.08))
-            )
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(isOn ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(Color(.secondarySystemFill)),
+                        in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-private struct MiniHeadlineRow: View {
-    let h: Headline
-
-    private static let rtf: RelativeDateTimeFormatter = {
-        let f = RelativeDateTimeFormatter()
-        f.unitsStyle = .short
-        return f
-    }()
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(h.sourceName)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(Self.rtf.localizedString(for: h.publishedAt ?? h.fetchedAt, relativeTo: Date()))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text(h.title)
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-        }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ArticleAccessibility.label(
-            title: h.title,
-            source: h.sourceName,
-            date: h.publishedAt ?? h.fetchedAt,
-            summary: nil
-        ))
-        .accessibilityValue(ArticleAccessibility.state(isRead: h.isRead, isSaved: h.isSaved))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityHint(removes ? "Removes this filter." : "")
     }
 }
 
@@ -916,7 +867,7 @@ private struct FilterSheet: View {
                 }
 
                 Section("National") {
-                    Toggle("Enable National slice", isOn: $enableNationalSlice)
+                    Toggle("Show national news", isOn: $enableNationalSlice)
                 }
 
                 Section("Topics") {
