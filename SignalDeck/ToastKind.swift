@@ -206,11 +206,9 @@ final class SignalDeckStore: ObservableObject {
         }
 
         let now = Date()
-        var skipped = 0
         sources = sources.filter { src in
             let h = health(for: src.id)
             if let next = h.nextEligibleAt, next > now {
-                skipped += 1
                 return false
             }
             return true
@@ -290,9 +288,17 @@ final class SignalDeckStore: ObservableObject {
         do {
             try context.save()
             lastRefreshAt = Date()
-            let summary = "Updated \(inserted) • sources ok \(fetchedSources) • failed \(failedSources)\(skipped > 0 ? " • skipped \(skipped)" : "")"
+            let summary = switch inserted {
+            case 0: "No new stories"
+            case 1: "1 new story"
+            default: "\(inserted) new stories"
+            }
             lastRefreshSummary = summary
-            lastRefreshError = failedSources > 0 ? "Some sources failed to refresh." : nil
+            lastRefreshError = switch failedSources {
+            case 0: nil
+            case 1: "1 source didn’t update"
+            default: "\(failedSources) sources didn’t update"
+            }
             showToast(.success, summary)
         } catch {
             lastRefreshError = "Save failed: \(error.localizedDescription)"
@@ -351,7 +357,7 @@ final class SignalDeckStore: ObservableObject {
             try context.save()
             lastRefreshAt = Date()
             if result.healthUpdate.success {
-                let summary = "\(source.name): \(inserted) new headline(s)"
+                let summary = "\(source.name): \(inserted == 1 ? "1 new story" : "\(inserted) new stories")"
                 lastRefreshSummary = summary
                 showToast(.success, summary)
             } else {

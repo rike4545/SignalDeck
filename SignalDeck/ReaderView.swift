@@ -44,7 +44,7 @@ struct ReaderView: View {
         let wasUpgraded = Self.wasUpgradedToHTTPS(original: normalized, secured: secured)
 
         VStack(spacing: 0) {
-            header(domain: domain, securedURL: secured)
+            header(domain: domain)
 
             Divider()
 
@@ -62,6 +62,12 @@ struct ReaderView: View {
                     )
                     .id(reloadID)
                     .ignoresSafeArea(edges: .bottom)
+
+                    if loadState == .loading {
+                        ProgressView("Loading story…")
+                            .padding(16)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
 
                     if case .failed(let message) = loadState {
                         errorOverlay(
@@ -82,6 +88,15 @@ struct ReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { toggleSaved() } label: {
+                    Image(systemName: headline.isSaved ? "bookmark.fill" : "bookmark")
+                }
+                .accessibilityLabel(headline.isSaved ? "Unsave" : "Save")
+
+                if let url {
+                    ShareLink(item: url)
+                }
+
                 Menu {
                     Section("JavaScript") {
                         Toggle(isOn: Binding(
@@ -158,19 +173,15 @@ struct ReaderView: View {
                     Divider()
 
                     Section("This headline") {
-                        Button { toggleSaved() } label: {
-                            Label(headline.isSaved ? "Unsave" : "Save",
-                                  systemImage: headline.isSaved ? "bookmark.fill" : "bookmark")
-                        }
-
                         Button { markRead() } label: {
                             Label(headline.isRead ? "Mark unread" : "Mark read",
                                   systemImage: headline.isRead ? "circle" : "checkmark.circle")
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
                 }
+                .accessibilityLabel("More")
             }
         }
         .onAppear {
@@ -211,67 +222,23 @@ struct ReaderView: View {
 
     // MARK: - UI
 
-    private func header(domain: String, securedURL: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    /// Short on purpose: the page below repeats the headline and summary.
+    private func header(domain: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(headline.title)
-                .font(.headline)
-                .lineLimit(3)
+                .font(.system(.headline, design: .serif))
+                .lineLimit(2)
 
-            if let summary = headline.summary, !summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(4)
-            }
-
-            HStack(spacing: 8) {
-                if !domain.isEmpty {
-                    Text(domain)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Text("•").font(.caption).foregroundStyle(.secondary)
-
-                let d = headline.publishedAt ?? headline.fetchedAt
-                Text(d.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                Spacer(minLength: 0)
-
-                if domainRule.hasAnyRule {
-                    Text("domain rules")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.secondary.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.secondary)
-                }
-
-                if effectiveJavaScript {
-                    Text("JS")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.secondary.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.secondary)
-                }
-
-                // subtle hint if we upgraded http -> https
-                if Self.wasUpgradedToHTTPS(original: headline.url, secured: securedURL) {
-                    Text("https")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.secondary.opacity(0.12), in: Capsule())
-                        .foregroundStyle(.secondary)
-                }
-            }
+            Text([domain, (headline.publishedAt ?? headline.fetchedAt).formatted(date: .abbreviated, time: .shortened)]
+                .filter { !$0.isEmpty }
+                .joined(separator: " · "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
+        .padding(.vertical, 10)
     }
 
     private func errorOverlay(
@@ -293,7 +260,8 @@ struct ReaderView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(nil)
 
-            HStack(spacing: 10) {
+            // Stacked, so the labels fit on a narrow screen and at large text sizes.
+            VStack(alignment: .leading, spacing: 10) {
                 Button {
                     // retry by rebuilding WKWebView
                     loadState = .idle
@@ -327,8 +295,8 @@ struct ReaderView: View {
                 .buttonStyle(.bordered)
             }
         }
-        .padding(14)
-        .background(.ultraThinMaterial)
+        .padding(16)
+        .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 

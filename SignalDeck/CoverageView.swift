@@ -46,12 +46,11 @@ struct CoverageView: View {
     @State private var showOPMLError = false
 
     var body: some View {
-        NavigationStack {
             List {
                 summarySection
 
                 if !enabledSources.isEmpty {
-                    Section("Enabled") {
+                    Section("On") {
                         ForEach(filtered(enabledSources)) { src in
                             NavigationLink {
                                 SourceCoverageDetailView(source: src)
@@ -76,7 +75,7 @@ struct CoverageView: View {
                                     if src.enabled { src.cooldownUntil = nil }
                                     try? modelContext.save()
                                 } label: {
-                                    Label(src.enabled ? "Disable" : "Enable",
+                                    Label(src.enabled ? "Turn Off" : "Turn On",
                                           systemImage: src.enabled ? "pause.circle" : "play.circle")
                                 }
                                 .tint(src.enabled ? .orange : .green)
@@ -86,7 +85,7 @@ struct CoverageView: View {
                 }
 
                 if showDisabled, !disabledSources.isEmpty {
-                    Section("Disabled") {
+                    Section("Off") {
                         ForEach(filtered(disabledSources)) { src in
                             NavigationLink {
                                 SourceCoverageDetailView(source: src)
@@ -111,7 +110,7 @@ struct CoverageView: View {
                                     if src.enabled { src.cooldownUntil = nil }
                                     try? modelContext.save()
                                 } label: {
-                                    Label(src.enabled ? "Disable" : "Enable",
+                                    Label(src.enabled ? "Turn Off" : "Turn On",
                                           systemImage: src.enabled ? "pause.circle" : "play.circle")
                                 }
                                 .tint(src.enabled ? .orange : .green)
@@ -124,13 +123,19 @@ struct CoverageView: View {
                     ContentUnavailableView(
                         "No sources yet",
                         systemImage: "dot.radiowaves.left.and.right",
-                        description: Text("Add RSS/Atom feeds (or HTML list pages).")
+                        description: Text("Add a news site or feed to start reading.")
                     )
                 }
             }
             .navigationTitle("Sources")
+            .refreshable { await store.refreshAll(context: modelContext) }
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showAdd = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Add source")
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button { Task { await store.refreshAll(context: modelContext) } } label: {
@@ -138,14 +143,10 @@ struct CoverageView: View {
                         }
                         .disabled(store.isRefreshing || enabledSources.isEmpty)
 
-                        Button { showAdd = true } label: {
-                            Label("Add source", systemImage: "plus")
-                        }
-
                         Divider()
 
-                        Toggle("Show disabled", isOn: $showDisabled)
-                        Toggle("Problems only", isOn: $problemsOnly)
+                        Toggle("Show sources that are off", isOn: $showDisabled)
+                        Toggle("Only show problems", isOn: $problemsOnly)
 
                         Divider()
 
@@ -154,7 +155,7 @@ struct CoverageView: View {
                         }
 
                         Button { exportOPML() } label: {
-                            Label("Copy OPML (clipboard)", systemImage: "doc.on.doc")
+                            Label("Copy OPML", systemImage: "doc.on.doc")
                         }
 
                         Toggle("Refresh after OPML import", isOn: $refreshAfterOPMLImport)
@@ -162,28 +163,21 @@ struct CoverageView: View {
                         Divider()
 
                         Button(role: .destructive) { disableAllSources() } label: {
-                            Label("Disable all sources", systemImage: "pause.circle")
+                            Label("Turn off all sources", systemImage: "pause.circle")
                         }
                         .disabled(enabledSources.isEmpty)
 
                         Button { enableAllSources() } label: {
-                            Label("Enable all sources", systemImage: "play.circle")
+                            Label("Turn on all sources", systemImage: "play.circle")
                         }
                         .disabled(disabledSources.isEmpty)
 
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "ellipsis")
                     }
+                    .accessibilityLabel("More")
                 }
 
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { Task { await store.refreshAll(context: modelContext) } } label: {
-                        if store.isRefreshing { ProgressView().controlSize(.small) }
-                        else { Image(systemName: "arrow.clockwise") }
-                    }
-                    .disabled(store.isRefreshing || enabledSources.isEmpty)
-                    .accessibilityLabel("Refresh")
-                }
             }
             .sheet(isPresented: $showAdd) {
                 AddSourceWizardView()
@@ -222,7 +216,6 @@ struct CoverageView: View {
             } message: {
                 Text("Deleting the source removes it from refresh. You can optionally delete its stored headlines too.")
             }
-        }
     }
 
     // MARK: - Derived collections
@@ -272,54 +265,29 @@ struct CoverageView: View {
 
     private var summarySection: some View {
         Section {
-            HStack {
-                Label("Sources", systemImage: "dot.radiowaves.left.and.right")
-                Spacer()
-                Text("\(sources.count)").foregroundStyle(.secondary)
-            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(enabledSources.count) of \(sources.count) sources on")
+                    .font(.headline)
+                    .foregroundStyle(Color.primary)
 
-            HStack {
-                Label("Enabled", systemImage: "play.circle")
-                Spacer()
-                Text("\(enabledSources.count)").foregroundStyle(.secondary)
-            }
-
-            HStack {
-                Label("Headlines", systemImage: "newspaper")
-                Spacer()
-                Text("\(headlines.count)").foregroundStyle(.secondary)
-            }
-
-            HStack {
-                Label("Last refresh", systemImage: "clock")
-                Spacer()
-                if let last = store.lastRefreshAt {
-                    Text(last.formatted(date: .abbreviated, time: .shortened))
-                        .foregroundStyle(.secondary)
+                if store.isRefreshing {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Updating…")
+                    }
+                } else if let last = store.lastRefreshAt {
+                    Text("\(headlines.count) stories · Updated \(last.formatted(date: .abbreviated, time: .shortened))")
                 } else {
-                    Text("—").foregroundStyle(.secondary)
-                }
-            }
-
-            if let msg = store.lastRefreshSummary {
-                Text(msg).font(.caption).foregroundStyle(.secondary)
-            }
-            if let err = store.lastRefreshError {
-                Text(err).font(.caption.weight(.semibold)).foregroundStyle(.orange)
-            }
-
-            HStack(spacing: 10) {
-                Button { showAdd = true } label: {
-                    Label("Add a source", systemImage: "plus.circle.fill")
+                    Text("\(headlines.count) stories")
                 }
 
-                Spacer()
-
-                Button { Task { await store.refreshAll(context: modelContext) } } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
+                if let error = store.lastRefreshError {
+                    Text(error)
                 }
-                .disabled(store.isRefreshing || enabledSources.isEmpty)
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -328,7 +296,7 @@ struct CoverageView: View {
     private func disableAllSources() {
         for s in enabledSources { s.enabled = false }
         try? modelContext.save()
-        store.showToast(.info, "All sources disabled.")
+        store.showToast(.info, "All sources are off")
     }
 
     private func enableAllSources() {
@@ -337,7 +305,7 @@ struct CoverageView: View {
             s.cooldownUntil = nil
         }
         try? modelContext.save()
-        store.showToast(.success, "All sources enabled.")
+        store.showToast(.success, "All sources are on")
     }
 
     // MARK: - Delete (safe with @Query)
@@ -425,47 +393,15 @@ private struct SourceRowView: View {
     let health: SignalDeckStore.SourceHealthState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(source.name)
-                    .font(.headline)
-                    .lineLimit(1)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(source.name)
+                .font(.headline)
 
-                Spacer(minLength: 8)
-
-                HealthPill(health: health)
-            }
-
-            Text(source.feedURL)
-                .font(.caption)
+            Text("\(source.defaultRegion.displayName) · \(totalCount == 1 ? "1 story" : "\(totalCount) stories")")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
 
-            HStack(spacing: 8) {
-                Text(source.defaultRegion.displayName)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                Text("•").font(.caption2).foregroundStyle(.secondary)
-
-                Text(source.type.rawValue.uppercased())
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                Text("•").font(.caption2).foregroundStyle(.secondary)
-
-                Text("\(totalCount) headlines")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
-                Spacer(minLength: 0)
-
-                if let next = health.nextEligibleAt, next > Date() {
-                    Text("backoff")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.orange)
-                }
-            }
+            HealthNote(health: health)
         }
         .padding(.vertical, 6)
         .contextMenu {
@@ -492,8 +428,8 @@ private struct SourceRowView: View {
 
             Divider()
 
-            Button(role: .destructive) { resetHealth() } label: {
-                Label("Reset health/backoff", systemImage: "bolt.slash")
+            Button { resetHealth() } label: {
+                Label("Clear problems and try again", systemImage: "arrow.counterclockwise")
             }
         }
     }
@@ -512,33 +448,35 @@ private struct SourceRowView: View {
         source.lastHTTPStatus = nil
         source.lastErrorMessage = nil
         try? modelContext.save()
-        store.showToast(.success, "Health reset.")
+        store.showToast(.success, "Problems cleared")
     }
 }
 
-private struct HealthPill: View {
+/// Says what is wrong with a source. A source that is working shows nothing.
+private struct HealthNote: View {
     let health: SignalDeckStore.SourceHealthState
 
     var body: some View {
-        let state = labelAndColor()
-        Text(state.label)
-            .font(.caption2.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(state.color.opacity(0.18), in: Capsule())
-            .foregroundStyle(state.color)
+        if let problem {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .symbolRenderingMode(.multicolor)
+                    .accessibilityHidden(true)
+                Text(problem)
+            }
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.secondary)
+        }
     }
 
-    private func labelAndColor() -> (label: String, color: Color) {
-        if health.consecutiveFailures >= 3 { return ("Down", .red) }
-        if health.consecutiveFailures > 0 { return ("Flaky", .orange) }
-        if let next = health.nextEligibleAt, next > Date() { return ("Backoff", .orange) }
-        if let ok = health.lastSuccessAt {
-            let age = Date().timeIntervalSince(ok)
-            if age > 48 * 3600 { return ("Stale", .secondary) }
-            return ("OK", .green)
+    private var problem: String? {
+        if health.consecutiveFailures >= 3 { return "Not responding" }
+        if health.consecutiveFailures > 0 { return "Last update failed" }
+        if let next = health.nextEligibleAt, next > Date() { return "Waiting to try again" }
+        if let ok = health.lastSuccessAt, Date().timeIntervalSince(ok) > 48 * 3600 {
+            return "No update in over 2 days"
         }
-        return ("—", .secondary)
+        return nil
     }
 }
 
@@ -619,7 +557,8 @@ private struct SourceCoverageDetailView: View {
                         Label("Edit source", systemImage: "pencil")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
+                        .accessibilityLabel("More")
                 }
             }
         }
@@ -760,7 +699,7 @@ private struct SourceEditorView: View {
         source.lastErrorMessage = nil
         try? modelContext.save()
         store.setHealth(SignalDeckStore.SourceHealthState(), for: source.id)
-        store.showToast(.success, "Health reset.")
+        store.showToast(.success, "Problems cleared")
     }
 }
 

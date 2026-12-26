@@ -30,7 +30,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Home") {
-                Picker("Default scope", selection: $homeScopeRaw) {
+                Picker("Show stories from", selection: $homeScopeRaw) {
                     ForEach(RegionScope.allCases) { scope in
                         Text(scope.title).tag(scope.rawValue)
                     }
@@ -42,7 +42,7 @@ struct SettingsView: View {
                     store.scope = RegionScope(rawValue: homeScopeRaw) ?? .newEngland
                 }
 
-                Toggle("Show National slice", isOn: Binding(
+                Toggle("Show national news", isOn: Binding(
                     get: { enableNationalSliceStored },
                     set: { v in
                         enableNationalSliceStored = v
@@ -56,25 +56,25 @@ struct SettingsView: View {
                 Toggle("Unread only", isOn: $store.unreadOnly)
                 Toggle("Saved only", isOn: $store.savedOnly)
 
-                Text("Tip: On Home, use the scope picker + search to narrow the feed.")
+                Text("You can also change these on Home.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section("Reader") {
-                Toggle("Default JavaScript ON", isOn: $defaultJavaScript)
-                Text("You can override JavaScript per-article in the reader menu, and optionally set a domain-wide rule.")
+                Toggle("Load JavaScript in articles", isOn: $defaultJavaScript)
+                Text("Some sites need JavaScript to show the whole story. You can change it for one article or site from the reader's menu.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Refresh tuning") {
-                Stepper("Dedupe window: \(dedupeDays) day(s)", value: $dedupeDays, in: 1...30)
-                Stepper("Retention: \(retentionDays) day(s)", value: $retentionDays, in: 3...365)
-                Stepper("Max headlines: \(maxTotalHeadlines)", value: $maxTotalHeadlines, in: 500...50_000, step: 500)
-                Stepper("Concurrency: \(refreshConcurrency)", value: $refreshConcurrency, in: 1...10)
+            Section("Storage and updates") {
+                Stepper("Hide repeats for \(dedupeDays) \(dedupeDays == 1 ? "day" : "days")", value: $dedupeDays, in: 1...30)
+                Stepper("Keep stories for \(retentionDays) days", value: $retentionDays, in: 3...365)
+                Stepper("Keep up to \(maxTotalHeadlines) stories", value: $maxTotalHeadlines, in: 500...50_000, step: 500)
+                Stepper("Update \(refreshConcurrency) \(refreshConcurrency == 1 ? "source" : "sources") at once", value: $refreshConcurrency, in: 1...10)
 
-                Text("Retention and caps never delete saved items. Sources that fail repeatedly are temporarily backed off.")
+                Text("Saved stories are never deleted. A source that keeps failing is skipped for a while, then tried again.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -88,7 +88,7 @@ struct SettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled(true)
 
-                Text("Priority keywords boost a story to the top. Muted keywords bury it (but won't hide it).")
+                Text("Priority keywords help decide which report leads a story. To remove muted stories, turn on Hide muted stories in Home's filters.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
