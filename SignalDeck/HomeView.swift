@@ -81,6 +81,12 @@ struct HomeView: View {
 
                         ForEach(section.stacks) { stack in
                             storyRow(stack)
+
+                            if stack.id == nativeAdAnchorID, NativeAdStore.shared.isReady("home") {
+                                NativeAdCard(slot: "home")
+                                    .listRowSeparator(.hidden)
+                                    .listRowInsets(.init(top: 14, leading: 16, bottom: 14, trailing: 16))
+                            }
                         }
                     }
                 }
@@ -89,6 +95,7 @@ struct HomeView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 HomeBannerAdView()
             }
+            .claimsNativeAd("home", when: stacks.count > 4)
             .navigationTitle("SignalDeck")
             .searchable(text: $store.searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search stories")
             .navigationDestination(item: $openedHeadline) { ReaderView(headline: $0) }
@@ -225,6 +232,12 @@ struct HomeView: View {
             }
         }
         return sections
+    }
+
+    /// The story the native ad follows: the fourth, or none in a shorter list.
+    private var nativeAdAnchorID: StoryStack.ID? {
+        let ordered = daySections.flatMap(\.stacks)
+        return ordered.count > 4 ? ordered[3].id : nil
     }
 
     private func storyRow(_ stack: StoryStack) -> some View {
