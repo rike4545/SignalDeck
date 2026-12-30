@@ -117,13 +117,19 @@ private struct BannerSlot<Decorated: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             decorate(AnyView(
-                BannerAdRepresentable(
-                    adUnitID: adUnitID,
-                    isCollapsed: $isCollapsed
-                )
-                .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
-                // Ads are not article content, so VoiceOver skips them.
-                .accessibilityHidden(true)
+                VStack(spacing: 4) {
+                    Text("Advertisement")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    BannerAdRepresentable(
+                        adUnitID: adUnitID,
+                        isCollapsed: $isCollapsed
+                    )
+                    .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Advertisement")
+                .accessibilityHidden(isCollapsed)
             ))
             .frame(height: isCollapsed ? 0 : nil, alignment: .top)
             .clipped()
