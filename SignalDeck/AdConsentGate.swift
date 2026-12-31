@@ -23,9 +23,6 @@ final class AdConsentGate {
     /// True once the consent flow has run, whatever its outcome.
     private(set) var hasRun = false
 
-    /// True while the SDK is starting, before the first ad request.
-    var isStarting: Bool { hasStartedSDK && !startupWaitOver }
-
     private var isRunning = false
     private var hasStartedSDK = false
     private var startupWaitOver = false
@@ -39,16 +36,13 @@ final class AdConsentGate {
 
     /// Runs the whole flow. Safe to call repeatedly: it does nothing while
     /// running or once ads have started.
-    /// Pass `skipAds: true` for someone who bought Remove Ads.
-    func gatherConsentAndStartAds(skipAds: Bool = false) async {
+    func gatherConsentAndStartAds() async {
         guard !isRunning, !hasStartedSDK else { return }
         isRunning = true
         defer {
             isRunning = false
             hasRun = true
-            AdSupportCenter.shared.consentFlowDidFinish()
         }
-        guard !skipAds else { return }
 
         do {
             try await updateConsentInfo()
@@ -67,8 +61,8 @@ final class AdConsentGate {
 
     /// Tries again on return to the foreground when the launch attempt could
     /// not start ads, for example because the device was offline.
-    func retryIfNeeded(skipAds: Bool) async {
-        guard hasRun, !skipAds else { return }
+    func retryIfNeeded() async {
+        guard hasRun else { return }
         await gatherConsentAndStartAds()
     }
 
@@ -127,10 +121,7 @@ final class AdConsentGate {
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
         // The new choice may allow ads that were not allowed at launch, or stop
         // ads that were.
-        if !RemoveAdsStore.shared.isAdFree {
-            startAdsIfAllowed()
-        }
-        AdSupportCenter.shared.evaluate()
+        startAdsIfAllowed()
     }
 
     /// Only apps that declare a tracking purpose may ask.
