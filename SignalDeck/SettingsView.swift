@@ -93,7 +93,6 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            RemoveAdsSettingsSection()
             AdPrivacyChoicesButton()
 
 #if DEBUG

@@ -7,6 +7,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - SwiftUI RSS/Atom news reader with regional story stacks.
 
 ## Decisions locked
+- No in-app purchases (owner decision, December 31, 2026). Remove Ads was taken out after App Review rejected 2026.12.26 (43) under Guideline 2.1(b).
 - Fixed 320x50 banner (PR #15).
 - Never described as free (PR #13).
 - App asks for tracking permission (PR #11).
