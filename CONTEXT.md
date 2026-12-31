@@ -8,6 +8,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Decisions locked
 - Native ads are back alongside the 320x50 banner (owner decision, December 30, 2026). They load right after consent, a card shows only once its ad is ready, and an unused ad is replaced after 55 minutes (`NativeAds.swift`).
+- No in-app purchases (owner decision, December 31, 2026). Remove Ads was taken out after App Review rejected 2026.12.26 (43) under Guideline 2.1(b).
 - Fixed 320x50 banner (PR #15).
 - Never described as free (PR #13).
 - App asks for tracking permission (PR #11).

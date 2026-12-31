@@ -37,15 +37,8 @@ struct SignalDeckApp: App {
             RootView()
                 .environmentObject(store)
                 .modelContainer(container)
-                .removeAdsSupportPrompts()
                 .task {
-                    await RemoveAdsStore.shared.loadEntitlement()
-                    await AdConsentGate.shared.gatherConsentAndStartAds(
-                        skipAds: RemoveAdsStore.shared.isAdFree
-                    )
-                }
-                .task {
-                    await RemoveAdsStore.shared.loadProduct()
+                    await AdConsentGate.shared.gatherConsentAndStartAds()
                 }
                 .task {
                     await seedPresetsIfEmpty()
@@ -56,9 +49,7 @@ struct SignalDeckApp: App {
                     }
                     if newPhase == .active {
                         Task {
-                            await AdConsentGate.shared.retryIfNeeded(
-                                skipAds: RemoveAdsStore.shared.isAdFree
-                            )
+                            await AdConsentGate.shared.retryIfNeeded()
                         }
                     }
                 }

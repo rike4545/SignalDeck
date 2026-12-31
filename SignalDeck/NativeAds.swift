@@ -25,7 +25,7 @@ enum NativeAdConfig {
 
     /// Whether ads may be requested and shown right now.
     @MainActor static var adsAllowed: Bool {
-        AdConsentGate.shared.canRequestAds && !RemoveAdsStore.shared.isAdFree
+        AdConsentGate.shared.canRequestAds
     }
 }
 
@@ -70,7 +70,7 @@ final class NativeAdStore: NSObject, NativeAdLoaderDelegate {
     /// Ads in use, by place. The SDK reports impressions and taps through the
     /// ad object, so it is kept here for as long as its card can show.
     private var filled: [String: LoadedAd] = [:]
-    /// Changes when consent or a purchase may have changed `adsAllowed`.
+    /// Changes when consent may have changed `adsAllowed`.
     private var revision = 0
 
     @ObservationIgnored private var reserve: LoadedAd?
@@ -102,7 +102,7 @@ final class NativeAdStore: NSObject, NativeAdLoaderDelegate {
     }
 
     /// Checks `adsAllowed` again, so cards leave the screen when consent is
-    /// withdrawn or ads are removed.
+    /// withdrawn.
     func accessChanged() {
         revision += 1
         update()

@@ -12,20 +12,14 @@ import GoogleMobileAds
 import os.log
 import UIKit
 
-/// The bar above the tab bar on Home. Offers Remove Ads when no ad can load,
-/// and takes no space at all when there is nothing to show.
+/// The bar above the tab bar on Home. Takes no space when there is no ad.
 struct HomeBannerAdView: View {
     private var consent = AdConsentGate.shared
-    private var removeAds = RemoveAdsStore.shared
 
     var body: some View {
-        if !removeAds.isAdFree {
-            if consent.canRequestAds {
-                BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .home)) { content in
-                    HomeAdBar { content }
-                }
-            } else if consent.adsUnavailable, let price = removeAds.displayPrice {
-                HomeAdBar { RemoveAdsOffer(price: price) }
+        if consent.canRequestAds {
+            BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .home)) { content in
+                HomeAdBar { content }
             }
         }
     }
@@ -50,18 +44,13 @@ private struct HomeAdBar<Content: View>: View {
 /// The last section of the story detail list.
 struct StoryBannerAdSection: View {
     private var consent = AdConsentGate.shared
-    private var removeAds = RemoveAdsStore.shared
 
     var body: some View {
-        if !removeAds.isAdFree {
-            if consent.canRequestAds {
-                section {
-                    BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .storyDetail)) { content in
-                        content
-                    }
+        if consent.canRequestAds {
+            section {
+                BannerSlot(adUnitID: AdMobManager.bannerUnitID(for: .storyDetail)) { content in
+                    content
                 }
-            } else if consent.adsUnavailable, let price = removeAds.displayPrice {
-                section { RemoveAdsOffer(price: price) }
             }
         }
     }
@@ -77,37 +66,9 @@ struct StoryBannerAdSection: View {
     }
 }
 
-private extension AdConsentGate {
-    /// Consent has been asked for and ads are not on their way.
-    var adsUnavailable: Bool { hasRun && !isStarting && !canRequestAds }
-}
-
-/// Offers Remove Ads where an ad would have been. Callers show it only once
-/// the App Store has returned a price, since it cannot be bought before that.
-private struct RemoveAdsOffer: View {
-    let price: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text("Prefer no ads?")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            Button("Remove Ads – \(price)") {
-                Task { await RemoveAdsStore.shared.purchase() }
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .disabled(RemoveAdsStore.shared.isPurchasing)
-        }
-        .padding(.horizontal, 16)
-    }
-}
-
 /// One banner with its surrounding decoration. The space is reserved while the
 /// ad loads so the layout does not jump under someone's finger. If no ad could
-/// be loaded it collapses, and offers Remove Ads instead. The banner itself
-/// stays alive for later retries.
+/// be loaded it collapses. The banner itself stays alive for later retries.
 private struct BannerSlot<Decorated: View>: View {
     let adUnitID: String
     @ViewBuilder let decorate: (AnyView) -> Decorated
@@ -134,10 +95,6 @@ private struct BannerSlot<Decorated: View>: View {
             .frame(height: isCollapsed ? 0 : nil, alignment: .top)
             .clipped()
             .allowsHitTesting(!isCollapsed)
-
-            if isCollapsed, let price = RemoveAdsStore.shared.displayPrice {
-                decorate(AnyView(RemoveAdsOffer(price: price)))
-            }
         }
     }
 }
