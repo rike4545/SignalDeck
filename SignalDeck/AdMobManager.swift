@@ -27,7 +27,7 @@ enum AdMobManager {
     static let productionStoryBannerUnitID = productionHomeBannerUnitID
 
     // Google-provided banner test ad unit for development and QA.
-    static let testBannerUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let testBannerUnitID = "ca-app-pub-3940256099942544/2934735716"
 
     static func bannerUnitID(for placement: BannerPlacement) -> String {
 #if DEBUG
